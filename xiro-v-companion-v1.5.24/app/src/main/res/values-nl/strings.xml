@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XIRO V Companion</string>
+
+    <string name="tab_fpv">FPV</string>
+    <string name="tab_telemetry">Telemetrie</string>
+    <string name="tab_more">Meer</string>
+
+    <string name="more_title">Meer</string>
+    <string name="more_camera_sd">Camera/SD</string>
+    <string name="more_diagnose">Diagnose</string>
+    <string name="more_settings">Instellingen</string>
+    <string name="more_auto_time_sync">Auto tijd-sync</string>
+    <string name="more_battery_vibrate">Accu-trillen (~30%% / ~20%%)</string>
+    <string name="more_battery_sound">Accu-toon (~30%% / ~20%%)</string>
+    <string name="language_title">Language / Taal</string>
+    <string name="language_system">System / Systeem</string>
+    <string name="language_dutch">Nederlands</string>
+    <string name="language_english">English</string>
+    <string name="system_info_row">Systeeminfo</string>
+    <string name="system_info_row_detail">App %1$s · %2$s</string>
+    <string name="system_info_title">Systeeminfo</string>
+    <string name="system_info_back">Terug</string>
+    <string name="system_info_app">App</string>
+    <string name="system_info_version">Versie</string>
+    <string name="system_info_build">Build</string>
+    <string name="system_info_abi">ABI</string>
+    <string name="system_info_firmware">Firmwareversies</string>
+    <string name="firmware_camera">Camera (UG3300)</string>
+    <string name="firmware_fc">Vluchtcontroller (UA3500)</string>
+    <string name="firmware_gimbal">Gimbal / PTZ (UG3300 V)</string>
+    <string name="firmware_extender">Range extender (UI2600)</string>
+    <string name="firmware_live">Live</string>
+    <string name="firmware_last_seen">Laatst gezien</string>
+    <string name="firmware_manual">Handmatige invoer</string>
+    <string name="firmware_manual_hint">Optionele versie uit XIRO Assistant of de originele app</string>
+    <string name="firmware_reference">Referentie</string>
+    <string name="firmware_reference_pending">Referentie wacht op geverifieerd archief</string>
+    <string name="firmware_no_official">Geen officiële FW uitgebracht</string>
+    <string name="firmware_badge_up_to_date">Actueel</string>
+    <string name="firmware_badge_older">Ouder</string>
+    <string name="firmware_badge_unknown">Onbekend</string>
+    <string name="firmware_badge_no_update">Geen update</string>
+    <string name="firmware_release_date">Releasedatum</string>
+    <string name="firmware_archive_file">Archiefbestand</string>
+    <string name="firmware_archive_status">Archiefstatus</string>
+    <string name="firmware_reference_url">Referentie-URL</string>
+    <string name="firmware_open_reference">Referentielink openen</string>
+    <string name="firmware_safety_note">Alleen ter referentie — de app flasht nooit firmware. Gebruik officiële XIRO Assistant op Windows alleen met een volle accu.</string>
+    <string name="firmware_refresh_camera">Cameraversie lezen (cmd=3012)</string>
+    <string name="unknown_dash">—</string>
+
+    <string name="yes">ja</string>
+    <string name="no">nee</string>
+    <string name="unknown">onbekend</string>
+    <string name="copy">Kopiëren</string>
+    <string name="share">Delen</string>
+    <string name="export_copy_all">Kopieer alles</string>
+    <string name="export_share_all">Deel alles</string>
+    <string name="export_unified_title">Log en telemetrie</string>
+    <string name="export_unified_note">Eén rapport met app-instellingen, Wi-Fi-radar, camera-readbacks, Link-events, UDP :6800 en passieve TCP-stats. GPS blijft gewist zolang GPS wissen bij export aan staat. Delen schrijft een .txt-bestand.</string>
+    <string name="export_unified_share_title">XIRO V Companion-log</string>
+    <string name="export_unified_share_chooser">Deel alle logs en telemetrie</string>
+    <string name="export_unified_busy">Volledig rapport wordt gemaakt…</string>
+    <string name="hidden">Verborgen</string>
+
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_note">Xplorer V-standaard. Aanpasbaar.</string>
+    <string name="settings_addresses">Adressen</string>
+    <string name="settings_camera_ip">Camera-IP</string>
+    <string name="settings_fc_ip">Flightcontroller-IP</string>
+    <string name="settings_repeater_ip">Range Extender / repeater-IP</string>
+    <string name="settings_rtsp_url">RTSP-URL</string>
+    <string name="settings_presets">Snelle presets</string>
+    <string name="settings_presets_note">Presets zetten camera-IP en RTSP.</string>
+    <string name="settings_rtsp_transport">RTSP-transport</string>
+    <string name="settings_rtsp_transport_note">Auto is de standaard: start op UDP en valt na ongeveer 2,5 s zonder RTP terug op TCP. UDP blijft puur UDP zonder fallback en laat kapotte frames vallen in plaats van te wachten op herhaling. TCP is de stabiele keuze.</string>
+    <string name="settings_sharpening">Preview-verscherping</string>
+    <string name="settings_sharpening_note">Optioneel GPU-contrast/randfilter op de live preview. Dit is verscherping, geen extra resolutie. Standaard Uit. Compatibel met EfficientDet-Lite0-frames.</string>
+    <string name="sharpening_off">Uit</string>
+    <string name="sharpening_low">Laag</string>
+    <string name="sharpening_medium">Middel</string>
+    <string name="settings_network">Netwerk</string>
+    <string name="settings_timeout">Time-out (ms)</string>
+    <string name="settings_auto_bind">Drone-Wi-Fi automatisch binden</string>
+    <string name="settings_auto_bind_note">Houd verkeer op drone-Wi-Fi.</string>
+    <string name="settings_auto_time_sync_note">cmd=3005/3006 één keer per camera-connect. Standaard aan.</string>
+    <string name="settings_battery_vibrate">Accu-trillen</string>
+    <string name="settings_battery_vibrate_note">Laag ~30%% en Kritiek ~20%% bij verse b[52]-telemetrie.</string>
+    <string name="settings_battery_sound">Accu-toon</string>
+    <string name="settings_battery_sound_note">Korte toon bij dezelfde drempels.</string>
+    <string name="settings_heartbeat">Heartbeat tijdens FPV</string>
+    <string name="settings_heartbeat_note">cmd=3016 tijdens FPV. Standaard uit.</string>
+    <string name="settings_probe_repeater">4K-repeater 192.168.1.3 proben</string>
+    <string name="settings_probe_7088">TCP/UDP 7088 proben</string>
+    <string name="settings_default_off">Standaard uit.</string>
+    <string name="settings_save">Opslaan</string>
+    <string name="settings_restore">Herstel standaardwaarden</string>
+    <string name="settings_saved">Instellingen opgeslagen.</string>
+    <string name="settings_restored">Standaardwaarden hersteld.</string>
+    <string name="settings_check_fields">Controleer de gemarkeerde velden.</string>
+    <string name="error_camera_ip">Ongeldig IPv4-adres voor de camera.</string>
+    <string name="error_fc_ip">Ongeldig IPv4-adres voor de flightcontroller.</string>
+    <string name="error_repeater_ip">Ongeldig IPv4-adres voor de repeater.</string>
+    <string name="error_rtsp">RTSP-URL moet beginnen met rtsp:// en een host bevatten.</string>
+    <string name="error_timeout">Time-out moet een geheel getal zijn tussen %1$d en %2$d ms.</string>
+
+    <string name="diagnose_title">Diagnose</string>
+    <string name="diagnose_honest">Echte time-outs, geen nep-succes.</string>
+    <string name="diagnose_extender">Range Extender</string>
+    <string name="diagnose_extender_note">Verbind met de extender-Wi-Fi. Groene zender-LED = camera gekoppeld.</string>
+    <string name="diagnose_test_targets">Test: %1$s · %2$s. Repeater/7088 uit.</string>
+    <string name="diagnose_wifi">Live Wi-Fi</string>
+    <string name="diagnose_connected">Verbonden</string>
+    <string name="diagnose_ssid">SSID</string>
+    <string name="diagnose_permission_missing">toestemming ontbreekt</string>
+    <string name="diagnose_device_ip">Toestel-IP</string>
+    <string name="diagnose_gateway">Gateway</string>
+    <string name="diagnose_subnet">Subnet</string>
+    <string name="diagnose_wifi_bound">Wi-Fi gebonden</string>
+    <string name="diagnose_rssi">RSSI</string>
+    <string name="diagnose_signal">Signaal</string>
+    <string name="diagnose_mobile">Mobiele data</string>
+    <string name="diagnose_mobile_active">actief</string>
+    <string name="diagnose_mobile_unseen">niet gezien</string>
+    <string name="diagnose_refresh_wifi">Wi-Fi-info vernieuwen</string>
+    <string name="diagnose_full_test">Volledige drone-test</string>
+    <string name="diagnose_timeout">Time-out %1$d ms.</string>
+    <string name="diagnose_test_running">Test bezig…</string>
+    <string name="diagnose_open_fpv">Naar Live FPV</string>
+    <string name="diagnose_open_fpv_ok">Naar Live FPV (RTSP reageerde)</string>
+    <string name="diagnose_clear_log">Log wissen</string>
+    <string name="diagnose_telemetry">Telemetrie</string>
+    <string name="diagnose_telemetry_note">UDP 6800 passief. Hoogte, satellieten, pitch/roll, snelheid: — of kandidaat.</string>
+    <string name="diagnose_log">Diagnoselog</string>
+    <string name="diagnose_no_results">Nog geen resultaten.</string>
+    <string name="diagnose_share_title">XIRO V diagnoserapport</string>
+    <string name="diagnose_share_chooser">Deel diagnoserapport</string>
+    <string name="diagnose_empty_log">Nog geen diagnoselog.</string>
+    <string name="diagnose_report_title">XIRO V Companion — diagnoserapport</string>
+    <string name="diagnose_generated">Gegenereerd: %1$s</string>
+    <string name="diagnose_report_note">Let op: passieve UDP 6800-telemetrie is actief. Onbevestigde velden (hoogte, satellieten, pitch/roll, snelheid) blijven — of kandidaat.</string>
+    <string name="diagnose_report_link">Link: UDP stale-drempel 1,5 s. TCP 6660 peer-close is normaal. RTSP/HTTP/UDP drops staan hieronder. GPS/Home blijven standaard gewist.</string>
+    <string name="diagnose_report_gps">GPS-veilig: groene duim alleen bij b[23]≥5 (voorlopige drempel), verse eindige GPS+Home, geen sprong/drift. Anders rood kruis.</string>
+    <string name="diagnose_time_sync">Tijd-sync:</string>
+    <string name="diagnose_test_aborted">Test afgebroken</string>
+    <string name="unknown_error">onbekende fout</string>
+
+    <string name="telemetry_title">Telemetrie</string>
+    <string name="telemetry_note">Heading, GPS, home, UTC, RC live. Hoogte/sat/pitch/snelheid blijven —.</string>
+    <string name="telemetry_udp_live">UDP 6800 live (geverifieerd)</string>
+    <string name="telemetry_udp_passive">Passief :6800 · 0 bytes naar drone.</string>
+    <string name="telemetry_status">Status</string>
+    <string name="telemetry_packets">Pakketten / geldig</string>
+    <string name="telemetry_bad_checksum">Slechte checksum</string>
+    <string name="telemetry_hz">Hz</string>
+    <string name="telemetry_stale">Stale</string>
+    <string name="telemetry_bytes_sent">Applicatiebytes verzonden</string>
+    <string name="telemetry_udp_pause">UDP 6800 pauzeren</string>
+    <string name="telemetry_udp_start">UDP 6800 starten</string>
+    <string name="privacy_show">Locatie &amp; Home tonen</string>
+    <string name="privacy_mask">Locatie &amp; Home maskeren</string>
+    <string name="telemetry_heading">Heading</string>
+    <string name="telemetry_gps_lat">GPS lat</string>
+    <string name="telemetry_gps_lon">GPS lon</string>
+    <string name="telemetry_home_lat">Home lat</string>
+    <string name="telemetry_home_lon">Home lon</string>
+    <string name="telemetry_hex">Hex: %1$s</string>
+    <string name="telemetry_gps_distance">GPS-afstand tot home-punt</string>
+    <string name="telemetry_fc_utc">FC UTC</string>
+    <string name="telemetry_battery_candidate">Accu?</string>
+    <string name="export_redacted">Anonieme export (GPS wissen)</string>
+    <string name="copy_jsonl">Kopiëren JSONL</string>
+    <string name="share_jsonl">Delen JSONL</string>
+    <string name="telemetry_rc">RC-kanalen</string>
+    <string name="telemetry_rc_note">CH1..CH4 · OUT1..OUT3 · ×10</string>
+    <string name="telemetry_no_udp_frame">Nog geen live UDP 6800-frame.</string>
+    <string name="telemetry_b52_note">b[52] kandidaat ~%%</string>
+    <string name="telemetry_b69_note">b[69..70] u16 LE, kandidaatspanning (~raw/200 V?), niet bevestigd tot full-charge capture.</string>
+    <string name="telemetry_raw_fields">Ruwe / onbevestigde velden (UDP 6800)</string>
+    <string name="telemetry_raw_collapse">Ruwe velden inklappen</string>
+    <string name="telemetry_raw_expand">Ruwe velden uitklappen</string>
+    <string name="telemetry_raw_note">Onbevestigde bytes.</string>
+    <string name="telemetry_no_valid_frame">Nog geen geldig 98-byte frame.</string>
+    <string name="telemetry_tcp_ports">Bevestigde TCP-poorten</string>
+    <string name="telemetry_tcp_note">%1$s · 6666/6662/6660 · alleen lezen</string>
+    <string name="telemetry_tcp_stop">TCP-capture stoppen</string>
+    <string name="telemetry_tcp_start">Passief luisteren starten</string>
+    <string name="telemetry_waiting">wachten…</string>
+    <string name="telemetry_not_started">niet gestart</string>
+    <string name="telemetry_packets_short">Pakketten</string>
+    <string name="telemetry_bytes">Bytes</string>
+    <string name="telemetry_last_length">Laatste lengte</string>
+    <string name="copy_hex">Kopiëren hex-log</string>
+    <string name="share_hex">Delen hex-log</string>
+    <string name="telemetry_zddrone">ZDDroneState (niet gedecodeerd)</string>
+    <string name="telemetry_zddrone_note">Verwachte framelengtes: flight state %1$d, flight info %2$d, serial %3$d, ACK %4$d. HJ-hypothese offset=%5$d, skip=%6$d is geen bevestigd protocolfeit.</string>
+    <string name="telemetry_udp_secondary">UDP passief (secundair)</string>
+    <string name="telemetry_udp_collapse">UDP-sectie inklappen</string>
+    <string name="telemetry_udp_expand">UDP-sectie uitklappen</string>
+    <string name="telemetry_udp_secondary_note">UDP bindt en ontvangt alleen. UDP 6800 heeft een eigen live decoder hierboven. Extra listeners: 9000. UDP 7088 en repeater 8666 alleen als die opt-in probes aan staan.</string>
+    <string name="telemetry_udp_listen_stop">UDP meeluisteren stoppen</string>
+    <string name="telemetry_udp_listen_start">UDP-listeners starten</string>
+    <string name="telemetry_no_udp_status">Nog geen UDP-status.</string>
+    <string name="telemetry_hj">.hj vluchtlog importeren</string>
+    <string name="telemetry_hj_note">Kies een .hj of .HJ bestand, bijvoorbeeld uit /XIRO/hj, Downloads of SD. Analyse is offline en alleen-lezen.</string>
+    <string name="telemetry_hj_pick">Bestand kiezen</string>
+    <string name="hint_lat">Hint lat (optioneel)</string>
+    <string name="hint_lon">Hint lon (optioneel)</string>
+    <string name="hint_alt">Hint alt (optioneel)</string>
+    <string name="hint_voltage">Hint voltage (optioneel)</string>
+    <string name="hint_battery">Hint battery (optioneel)</string>
+    <string name="copy_report">Kopiëren rapport</string>
+    <string name="share_report">Delen rapport</string>
+    <string name="no_capture">Nog geen capture.</string>
+    <string name="share_telemetry">Deel telemetrie</string>
+    <string name="telemetry_clip">XIRO telemetrie</string>
+    <string name="gps_safe">GPS-fix veilig</string>
+    <string name="gps_unsafe">GPS-fix niet veilig</string>
+    <string name="gps_safety_note">Groene duim: drone-GPS én Home geldig, eindig en vers, b[23]≥5, recente sprong ≤15 m/s. Rood kruis: b[23]&lt;5, ontbrekende/stale/NaN GPS of Home, sprong &gt;20 m, of indoor-drift &gt;25 m. De b[23]-drempel is voorzichtig en voorlopig tot een buitentest.</string>
+
+    <string name="camera_title">Camera &amp; SD</string>
+    <string name="camera_http_note">Novatek HTTP %1$s</string>
+    <string name="camera_supported">Ondersteunde commando\'s (3002)</string>
+    <string name="camera_fetch_caps">Capaciteiten ophalen</string>
+    <string name="camera_no_cmd_list">Geen commandolijst ontvangen. Ondersteuning wordt niet aangenomen.</string>
+    <string name="camera_info">Camera-info</string>
+    <string name="camera_info_note">Camera-accu = vluchtaccu. cmd=3019 is Cam-reg, geen %%.</string>
+    <string name="camera_info_fetch">Camera-info ophalen (3017 / 1003 / 3019)</string>
+    <string name="camera_datetime">Datum en tijd</string>
+    <string name="camera_datetime_note">Zet cameradatum met cmd=3005&amp;str=YYYY-MM-DD en tijd met cmd=3006&amp;str=HH:MM:SS.</string>
+    <string name="camera_sync_phone_time">Telefoontijd naar camera</string>
+    <string name="camera_auto_sync_on">Auto tijd-sync staat aan: één keer per camera-connect, cmd=3005/3006.</string>
+    <string name="camera_actions">Camera-acties</string>
+    <string name="camera_status">Status (3014)</string>
+    <string name="camera_version">Versie (3012)</string>
+    <string name="camera_live_start">Live starten (2015)</string>
+    <string name="camera_photo">Foto (1001)</string>
+    <string name="camera_video_start">Video starten (2001&amp;par=1)</string>
+    <string name="camera_video_stop">Video stoppen (2001&amp;par=0)</string>
+    <string name="camera_mode_par">Modus-parameter par</string>
+    <string name="camera_mode_note">Exacte par-nummers voor cmd=3001 kunnen per firmware verschillen. Gangbare Novatek-waarden: 0=foto, 1=video, 2=playback — niet gegarandeerd voor XIRO.</string>
+    <string name="camera_mode_switch">Modus wisselen (3001)</string>
+    <string name="camera_extra">Extra camera-instellingen</string>
+    <string name="camera_extra_note">Firmware-afhankelijk. par-labels zijn niet geverifieerd; de huidige Status komt uit cmd=3014. cmd=2023 en cmd=2025 blijven uit zolang cmd=3002 ze niet noemt.</string>
+    <string name="camera_stream_res">Streamresolutie (2010)</string>
+    <string name="camera_stream_res_note">Live-view presets voor cmd=2010. par-nummers zijn firmware-afhankelijk en nog te testen. Log 1 toonde 2010=3. Bewerkbare par blijft beschikbaar.</string>
+    <string name="camera_stream_bitrate">Stream-bitrate (2014, str KB/s)</string>
+    <string name="camera_stream_bitrate_note">SDP toonde b=AS:2000 kbps. Novatek-docs gebruiken str in KB/s. Bereik 188, Gebalanceerd 375, Scherp 563. Status is niet de bitrate. Bij weigering zie je de echte XML.</string>
+    <string name="camera_movie_res">Opnameresolutie (2002)</string>
+    <string name="camera_movie_res_note">Presets zijn firmware-afhankelijk; par is nog te testen. Na cmd=2002 leest de app cmd=3014 opnieuw (en cmd=2009 als die ondersteund is) en toont de echte 2002=-waarde.</string>
+    <string name="camera_720p_note">Release notes van 150827 zeggen 720p 30→60 fps, dus 720p30 kan op die firmware ontbreken.</string>
+    <string name="camera_nt96655_note">NT96655 hardwaremax: 1080p30 / 720p60 / 480p120 (geen 1080p60). 480p120 hangt af van Xplorer V-firmware en kan weigeren of terugvallen op 480p60. Leesbare strings in UG3300EN.bin tonen alleen 640x480p60; er is geen expliciete 480p120-string.</string>
+    <string name="camera_ug3300_strings_note">Leesbare strings in UG3300EN.bin tonen alleen 640x480p60. Behandel 480p 120 fps als een concept-firmwaretest, geen bevestigde modus.</string>
+    <string name="res_1080p30">1080p 30 fps (par=0?)</string>
+    <string name="res_720p60">720p 60 fps (par=1?)</string>
+    <string name="res_720p30">720p 30 fps (par=2?)</string>
+    <string name="res_480p120">480p 120 fps (Slow-Mo) (par=3?)</string>
+    <string name="camera_movie_bitrate_note">cmd=2013 str is KB/s, geen kbit/s. Officiële Novatek-docs suggereren 1450 KB/s (~11,6 Mbps) voor 1080p. Na een write vraagt de app cmd=2009 voor en na; een daling van de max. opnametijd is de eerlijke check omdat Status=0 nog steeds kan betekenen dat de firmware de bitrate begrensde.</string>
+    <string name="camera_bitrate_ground_tip">Grondtest: neem eerst één korte clip op de grond op voordat je vliegt. Encoder/RAM-buffer kan zeer hoge bitrates begrenzen of weigeren, ook als de SD-kaart Class 10 / U1 is.</string>
+    <string name="bitrate_preset">%1$s Mbps (%2$s KB/s)</string>
+    <string name="bitrate_mbps_live">≈ %1$s Mbps (KB/s × 8 / 1000)</string>
+    <string name="camera_set_movie_bitrate">Zet opname-bitrate %1$s KB/s</string>
+    <string name="res_par_unconfirmed">par nog te testen</string>
+    <string name="live_par_preset">Live-view par=%1$s (nog te testen)</string>
+    <string name="live_par_3">Live-view par=3 (Log 1 toonde 2010=3)</string>
+    <string name="camera_movie_bitrate">Opname-bitrate (2013, str KB/s)</string>
+    <string name="camera_photo_res">Fotoresolutie (1002)</string>
+    <string name="camera_hdr">HDR/WDR (2004)</string>
+    <string name="camera_ev">Belichting/EV (2005)</string>
+    <string name="camera_flip">Spiegelen/kantelen (2023)</string>
+    <string name="camera_fw_note">Firmware UG3300_C_FW_4.9.1_150827_H meldt cmd=2023 en cmd=2025 niet in cmd=3002. Opname-bitrate gebruikt cmd=2013&amp;str=, stream-bitrate cmd=2014&amp;str=.</string>
+    <string name="camera_sd_files">SD-kaart bestanden (3015)</string>
+    <string name="camera_fetch_files">Bestandenlijst ophalen</string>
+    <string name="camera_hide_xml">Ruwe XML verbergen</string>
+    <string name="camera_show_xml">Ruwe XML tonen</string>
+    <string name="camera_no_xml">Nog geen XML.</string>
+    <string name="camera_empty_list">Lijst is leeg of het formaat werd niet herkend.</string>
+    <string name="camera_unnamed">(naamloos)</string>
+    <string name="camera_thumb_loading">Thumbnail laden…</string>
+    <string name="camera_path">Pad: %1$s</string>
+    <string name="camera_size_time">Grootte: %1$s  Tijd: %2$s</string>
+    <string name="camera_screennail">Screennail (4002)</string>
+    <string name="camera_download">Downloaden naar DCIM/XIRO</string>
+    <string name="camera_cancel_download">Download annuleren</string>
+    <string name="camera_custom">Aangepast commando</string>
+    <string name="camera_par_optional">par (optioneel)</string>
+    <string name="camera_str_optional">str (optioneel)</string>
+    <string name="camera_url">URL: %1$s</string>
+    <string name="camera_cmd_int">cmd moet een geheel getal zijn.</string>
+    <string name="camera_send">Versturen</string>
+    <string name="camera_send_title">%1$s versturen</string>
+    <string name="camera_last_response">Laatste response</string>
+    <string name="camera_http_latency">HTTP: %1$s  Latency: %2$d ms</string>
+    <string name="camera_none">geen</string>
+    <string name="camera_error">Fout: %1$s</string>
+    <string name="camera_empty_body">(lege body)</string>
+    <string name="camera_http_none">geen</string>
+
+    <string name="fpv_controls">FPV-bediening</string>
+    <string name="fpv_hud">HUD</string>
+    <string name="fpv_crosshair">Kruis</string>
+    <string name="fpv_live_data">Live-data</string>
+    <string name="fpv_detection">HitBox</string>
+    <string name="fpv_link_none">Link: nog geen tellers</string>
+    <string name="fpv_link_note">RTSP %1$s · UDP stale 1,5 s · TCP 6660-close is normaal</string>
+    <string name="fpv_capture_stop">Passieve capture stoppen</string>
+    <string name="fpv_capture_start">Passieve capture starten</string>
+    <string name="fpv_udp_packets">UDP 6800 %1$d pkt · TCP bytes verzonden %2$d</string>
+    <string name="fpv_share_jsonl">JSONL delen</string>
+    <string name="fpv_connecting">Verbinden met %1$s</string>
+    <string name="player_connecting">Verbinden</string>
+    <string name="fpv_camera">Camera</string>
+    <string name="fpv_hdr">HDR %1$s</string>
+    <string name="on">aan</string>
+    <string name="off">uit</string>
+    <string name="fpv_record_res">Opnameresolutie %1$s</string>
+    <string name="fpv_movie_res_note">Opnameresolutie cmd=2002 · huidig 2002=%1$s (firmware-afhankelijk, par nog te testen)</string>
+    <string name="fpv_set_movie_res">Zet opnameresolutie par=%1$s</string>
+    <string name="fpv_stream_res_note">Streamresolutie cmd=2010 · huidig par=%1$s (firmware-afhankelijk)</string>
+    <string name="fpv_set_stream_res">Zet streamresolutie par=%1$s</string>
+    <string name="fpv_stream_br_note">Stream-bitrate cmd=2014 · str in KB/s (Novatek). SDP b=AS:2000 is kbps.</string>
+    <string name="fpv_set_stream_br">Zet stream-bitrate %1$s KB/s</string>
+    <string name="fpv_movie_br_note">Opname-bitrate cmd=2013 · str in KB/s (geen kbit/s). cmd=2025 staat niet in cmd=3002.</string>
+    <string name="fpv_set_movie_br">Zet opname-bitrate %1$s KB/s</string>
+    <string name="fpv_photo_res_note">Fotoresolutie cmd=1002 · huidig par=%1$s</string>
+    <string name="fpv_time_sync">Tijd sync</string>
+    <string name="fpv_clock_warning">Cameraklok 1969/1970 of niet gezet</string>
+    <string name="fpv_battery_note">Kandidaat accu %1$s (b[52], ~%% tot full-charge capture). %2$s. Nog niet bevestigd.</string>
+    <string name="fpv_mode">Modus</string>
+    <string name="fpv_window">Venster</string>
+    <string name="fpv_fullscreen">Volledig scherm</string>
+    <string name="fpv_tune">Bediening</string>
+    <string name="fpv_photo_cd">Foto</string>
+    <string name="fpv_record_start">Opname starten</string>
+    <string name="fpv_record_stop">Opname stoppen</string>
+    <string name="fpv_battery_cd">Kandidaat accu</string>
+    <string name="fpv_camera_unreachable">Camera niet bereikbaar — check wifi-LED op zender</string>
+    <string name="fpv_reconnecting">Opnieuw verbinden…</string>
+    <string name="fpv_home_line_masked">Home %1$s · GPS-afstand tot home-punt %2$s</string>
+    <string name="fpv_home_line">Home %1$s, %2$s · GPS-afstand tot home-punt %3$s</string>
+    <string name="fpv_udp_paused">UDP 6800 gepauzeerd</string>
+    <string name="fpv_udp_stale">UDP 6800 stale · %1$d pkt</string>
+    <string name="fpv_udp_live">UDP 6800 %1$s · %2$d pkt</string>
+    <string name="fpv_no_wifi">geen wifi</string>
+    <string name="fpv_bound">gebonden</string>
+    <string name="fpv_unbound">niet gebonden</string>
+    <string name="fpv_rec_off">REC uit</string>
+    <string name="fpv_hb_fail">HB FAIL</string>
+    <string name="fpv_mode_raw">Mode raw=%1$s</string>
+    <string name="fpv_mode_unknown">Mode —</string>
+    <string name="cam_reg">Cam-reg: %1$s</string>
+    <string name="cam_reg_value">Cam-reg: %1$d (%2$s)</string>
+    <string name="battery_low">Laag ~%1$d%%</string>
+    <string name="battery_critical">Kritiek ~%1$d%%</string>
+    <string name="player_idle">Idle / niet verbonden</string>
+    <string name="player_buffering">Bufferen…</string>
+    <string name="player_live">Live</string>
+    <string name="player_ended">Stream beëindigd</string>
+    <string name="player_unknown">Onbekende status</string>
+    <string name="player_error">Fout</string>
+    <string name="player_not_connected">Nog niet verbonden</string>
+    <string name="player_playback_error">afspeelfout</string>
+
+    <string name="cmd_1001">Foto maken</string>
+    <string name="cmd_1002">Fotoresolutie</string>
+    <string name="cmd_1003">Resterende foto\'s</string>
+    <string name="cmd_2001">Video-opname</string>
+    <string name="cmd_2002">Videoresolutie</string>
+    <string name="cmd_2004">HDR/WDR</string>
+    <string name="cmd_2005">Belichting/EV</string>
+    <string name="cmd_2010">Streamresolutie</string>
+    <string name="cmd_2013">Opname-bitrate (str, KB/s)</string>
+    <string name="cmd_2014">Stream-bitrate (str, KB/s)</string>
+    <string name="cmd_2015">Live view</string>
+    <string name="cmd_2016">Opnametijd</string>
+    <string name="cmd_2023">Beeld spiegelen/kantelen</string>
+    <string name="cmd_2025">Bitrate cmd=2025 (niet in cmd=3002)</string>
+    <string name="cmd_3001">Modus wisselen</string>
+    <string name="cmd_3002">Ondersteunde commando\'s</string>
+    <string name="cmd_3005">Datum zetten</string>
+    <string name="cmd_3006">Tijd zetten</string>
+    <string name="cmd_3012">Firmwareversie</string>
+    <string name="cmd_3014">Huidige status</string>
+    <string name="cmd_3015">Bestandenlijst</string>
+    <string name="cmd_3016">Heartbeat</string>
+    <string name="cmd_3017">Vrije SD-ruimte</string>
+    <string name="cmd_3019">Novatek-accuregister</string>
+    <string name="cmd_4001">Thumbnail</string>
+    <string name="cmd_4002">Screennail</string>
+    <string name="cmd_4003">Bestand wissen</string>
+    <string name="cmd_unknown">Onbekend commando</string>
+
+    <string name="novatek_no_answer">Geen antwoord: %1$s</string>
+    <string name="novatek_no_xml">Geen herkenbare XML voor cmd=%1$d. Ruwe response blijft zichtbaar.</string>
+    <string name="novatek_cmd_failed">Camera meldt fout/niet ondersteund voor cmd=%1$d (Status=%2$s).</string>
+    <string name="novatek_photos">Resterende foto\'s volgens camera: %1$d</string>
+    <string name="novatek_sd">Vrije SD-ruimte volgens camera: %1$s (%2$d bytes)</string>
+    <string name="novatek_cam_reg">Novatek-accuregister cmd=3019: %1$s (waarde %2$d). Dit is niet de I2C-vluchtaccu; de camera heeft geen aparte accu.</string>
+    <string name="novatek_caps_empty">cmd=3002 gaf geen commandolijst. Extra functies blijven optioneel en worden niet als ondersteund getoond.</string>
+    <string name="novatek_caps">Camera meldt %1$d ondersteunde commando\'s.</string>
+    <string name="novatek_caps_known"> Bekend in deze app: %1$s.</string>
+    <string name="novatek_caps_other"> Overige firmware-IDs: %1$s.</string>
+    <string name="novatek_gate_unknown">Nog geen cmd=3002-lijst. Dit commando wordt eerlijk getest; een fout betekent geen ondersteuning.</string>
+    <string name="novatek_gate_missing">cmd=%1$d staat niet in de cmd=3002-lijst van deze camera. De knop blijft beschikbaar om de echte firmware-response te zien.</string>
+    <string name="novatek_write_disabled">cmd=%1$d is uitgeschakeld: firmware %2$s meldt dit commando niet in cmd=3002.</string>
+    <string name="novatek_write_off">cmd=%1$d staat niet in de cmd=3002-lijst van deze camera. De schrijfknop blijft uit.</string>
+    <string name="battery_full">vol</string>
+    <string name="battery_medium">medium</string>
+    <string name="battery_low_reg">laag</string>
+    <string name="battery_empty">leeg</string>
+    <string name="battery_exhausted">uitgeput</string>
+    <string name="battery_charging">laden</string>
+    <string name="battery_unknown_reg">onbekende firmwarewaarde</string>
+    <string name="cam_reg_short_full">vol</string>
+    <string name="cam_reg_short_med">med</string>
+    <string name="cam_reg_short_low">laag</string>
+    <string name="cam_reg_short_empty">leeg</string>
+    <string name="cam_reg_short_charge">laden</string>
+
+    <string name="time_sync_ok">Tijd gesynchroniseerd (%1$s %2$s)</string>
+    <string name="time_sync_fail">Tijd-sync mislukt. %1$s · %2$s</string>
+    <string name="time_sync_none">Nog geen automatische tijd-sync.</string>
+    <string name="time_syncing">Synchroniseren: %1$s %2$s</string>
+
+    <string name="wifi_none">Geen Wi-Fi-verbinding.</string>
+    <string name="wifi_ssid_hidden">SSID verborgen: locatie- of nearby-Wi-Fi-toestemming ontbreekt.</string>
+    <string name="wifi_mobile_bound">Mobiele data is actief; binding houdt droneverkeer op Wi-Fi.</string>
+    <string name="wifi_seen_unbound">Wi-Fi gezien, maar nog niet gebonden.</string>
+    <string name="wifi_active_other">Actief systeemnetwerk is niet de drone-Wi-Fi.</string>
+
+    <string name="status_paused">gepauzeerd</string>
+    <string name="status_binding">binden…</string>
+    <string name="status_stopped">gestopt</string>
+    <string name="status_stale">geen signaal / stale</string>
+    <string name="status_bound_rx">gebonden, alleen ontvangen</string>
+    <string name="status_live">live</string>
+    <string name="status_connected_ro">verbonden, alleen lezen</string>
+    <string name="status_peer_closed">peer sloot, opnieuw verbinden</string>
+    <string name="status_error">fout: %1$s</string>
+    <string name="status_not_started">niet gestart</string>
+
+    <string name="zd_gps_lat">Huidige GPS lat</string>
+    <string name="zd_gps_lon">Huidige GPS lon</string>
+    <string name="zd_start_lat">Start GPS lat</string>
+    <string name="zd_start_lon">Start GPS lon</string>
+    <string name="zd_target_lat">Doel GPS lat</string>
+    <string name="zd_target_lon">Doel GPS lon</string>
+    <string name="zd_gps_quality">GPS-kwaliteit</string>
+    <string name="zd_sats">Satellieten</string>
+    <string name="zd_gps_vel_x">GPS-snelheid X</string>
+    <string name="zd_gps_vel_y">GPS-snelheid Y</string>
+    <string name="zd_baro">Barometrische hoogte boven grond</string>
+    <string name="zd_target_height">Doelhoogte</string>
+    <string name="zd_distance">Afstand tot vliegpunt</string>
+    <string name="zd_heading">Koers / heading</string>
+    <string name="zd_pitch">Pitch</string>
+    <string name="zd_roll">Roll</string>
+    <string name="zd_speed_x">Gefilterde X-snelheid</string>
+    <string name="zd_speed_y">Gefilterde Y-snelheid</string>
+    <string name="zd_speed_d">Gefilterde D-snelheid</string>
+    <string name="zd_acc_fwd">Versnelling vooruit</string>
+    <string name="zd_acc_back">Versnelling achteruit</string>
+    <string name="zd_acc_right">Versnelling rechts</string>
+    <string name="zd_acc_down">Versnelling omlaag</string>
+    <string name="zd_power">Acculading</string>
+    <string name="zd_voltage">Flightcontroller-spanning</string>
+    <string name="zd_temp">Temperatuur</string>
+    <string name="zd_ptz">Gimbalstatus</string>
+    <string name="zd_ptz_radius">Gimbal-cirkelradius</string>
+    <string name="zd_gear">Vliegstand / gear</string>
+    <string name="zd_control">Huidige controlestatus</string>
+    <string name="zd_rc_alarm">Remote-alarm</string>
+    <string name="zd_motor_lock">Motor-lock</string>
+    <string name="zd_shake">Trilling shake</string>
+    <string name="zd_shock">Trilling shock</string>
+    <string name="zd_start_time">Opstarttijd</string>
+    <string name="zd_takeoff">Opstijgtijd</string>
+    <string name="zd_flight_time">Totale vliegtijd</string>
+    <string name="zd_task">Taaknummer</string>
+    <string name="zd_waypoints">Geüploade waypoints</string>
+    <string name="zd_version">Versie</string>
+
+    <string name="detect_object">object</string>
+    <string name="hj_read_fail">Bestand kon niet worden gelezen.</string>
+    <string name="hj_import_fail">Importeren mislukt</string>
+    <string name="hj_unknown_name">onbekend.hj</string>
+
+    <string name="camera_capacity_note">cmd=2009 resterend: %1$s s (%2$s min). cmd=3017 vrij: %3$s.</string>
+    <string name="camera_digital_zoom">Digitale zoom (2031, camera)</string>
+    <string name="camera_digital_zoom_note">Camera-zijde cmd=2031. par is firmware-afhankelijk en niet bevestigd. Na een write leest de app cmd=3014 opnieuw. Dit is iets anders dan Preview-zoom op het livebeeld.</string>
+    <string name="camera_preview_zoom_note">Preview-zoom is client-side knijpen 1×–4× op het livebeeld. Dubbeltik zet terug naar 1×. Er gaat geen cmd=2031 over de lijn.</string>
+    <string name="camera_anti_flicker">Anti-flicker (3080)</string>
+    <string name="camera_anti_flicker_note">cmd=3014 toonde 3080=1. 50/60 Hz-mapping is niet bevestigd; bewerkbare par blijft beschikbaar. Na een write leest de app cmd=3014 opnieuw.</string>
+    <string name="camera_photo_in_movie">Foto tijdens opname (2017)</string>
+    <string name="camera_photo_in_movie_note">Stuurt cmd=2017 tijdens opname. Firmwarefouten zoals Status=-13 worden ongewijzigd getoond.</string>
+    <string name="camera_pro_image">Pro-beeld</string>
+    <string name="camera_pro_image_note">Standaard ingeklapt. Scherpte 2033, ISO 2030, witbalans 2032, lichtmeting 2034, burst 2035, fotoformaat 1020. Elke write leest cmd=3014 opnieuw. par-waarden zijn niet bevestigd.</string>
+    <string name="camera_sharpness">Scherpte (2033)</string>
+    <string name="camera_iso">ISO (2030)</string>
+    <string name="camera_wb">Witbalans (2032)</string>
+    <string name="camera_metering">Lichtmeting (2034)</string>
+    <string name="camera_burst">Burst (2035)</string>
+    <string name="camera_photo_format">Fotoformaat/-grootte (1020)</string>
+    <string name="fpv_stream_stats">Streamstatistiek</string>
+    <string name="fpv_preview_zoom">Preview-zoom %1$s</string>
+    <string name="fpv_camera_zoom">Camera 2031</string>
+    <string name="fpv_quick_range">Bereik</string>
+    <string name="fpv_quick_balanced">Gebalanceerd</string>
+    <string name="fpv_quick_sharp">Scherp</string>
+    <string name="fpv_quick_note">Snelpresets combineren cmd=2010 + cmd=2014 na cmd=2015 stop/start. Bereik 188 KB/s, Gebalanceerd 375 KB/s, Scherp 563 KB/s. Na een write leest de app cmd=3014 opnieuw.</string>
+    <string name="fpv_photo_in_movie_cd">Foto tijdens opname</string>
+    <string name="diagnose_bundle">Diagnosebundel exporteren</string>
+    <string name="diagnose_bundle_note">Bevat cmd=3002, cmd=3014, cmd=2009, cmd=3017, RTSP-SDP + geparste H.264-SPS, laatste 2002/2010/2013/2014-resultaten met cmd=2009, streamtransport/FPS/bitrate, en een GPS-gewiste UDP :6800-samenvatting. gpsRedacted blijft standaard AAN.</string>
+    <string name="diagnose_bundle_share">Diagnosebundel delen</string>
+    <string name="system_info_bundle">Diagnosebundel</string>
+    <string name="tab_fly">Vliegen</string>
+    <string name="tab_camera">Camera</string>
+    <string name="tab_sd">SD</string>
+    <string name="tab_options">Opties</string>
+    <string name="value_on">Aan</string>
+    <string name="value_off">Uit</string>
+    <string name="opt_video">Video</string>
+    <string name="opt_bitrate">Bitrate</string>
+    <string name="opt_flicker">Anti-flicker</string>
+    <string name="opt_sharpening">Verscherping</string>
+    <string name="opt_stream_preset">Streampreset</string>
+    <string name="opt_camera_zoom">Camerazoom</string>
+    <string name="opt_detection">HitBox</string>
+    <string name="opt_battery_alert">Accu-alarm</string>
+    <string name="opt_gps_mask">GPS-masker</string>
+    <string name="opt_language">Taal</string>
+    <string name="opt_buffer">Buffer</string>
+    <string name="video_1080p30">1080p30</string>
+    <string name="video_720p60">720p60</string>
+    <string name="video_720p30">720p30</string>
+    <string name="video_480p120">480p120</string>
+    <string name="flicker_50">50 Hz</string>
+    <string name="flicker_60">60 Hz</string>
+    <string name="battery_alert_on" formatted="false">Aan (30%/20%)</string>
+    <string name="language_system_short">Systeem</string>
+    <string name="options_display">Weergave</string>
+    <string name="options_safety">Veiligheid</string>
+    <string name="options_app">App</string>
+    <string name="options_advanced">Geavanceerd &amp; Diagnose</string>
+    <string name="gallery_free">Vrije SD: %1$s</string>
+    <string name="gallery_refresh">Vernieuwen</string>
+    <string name="gallery_empty">Nog geen bestanden.</string>
+    <string name="gallery_download">Downloaden</string>
+    <string name="gallery_preview">Voorbeeld</string>
+    <string name="advanced_camera_tech">Cameratools</string>
+    <string name="advanced_pro_image">Pro-beeld</string>
+    <string name="advanced_crash_log">Crashlog</string>
+    <string name="advanced_crash_none">Geen crashlog.</string>
+    <string name="fpv_quick_auto">Auto</string>
+    <string name="fpv_speed">Snelheid</string>
+    <string name="calibration_title">Kalibratie</string>
+    <string name="calibration_subtitle">Alleen via zender (geen app-commando)</string>
+    <string name="calibration_compass">Kompas</string>
+    <string name="calibration_compass_1">Drone vlak neerzetten en aanzetten; wacht op knipperend groen (GPS) of geel (Attitude).</string>
+    <string name="calibration_compass_2">Linkerstick (gas) helemaal omlaag houden + 6× op `IOC` drukken (3 aan/uit-cycli), dan loslaten → achter-LED\'s vast groen.</string>
+    <string name="calibration_compass_3">Drone horizontaal 720° (2 rondjes) draaien → achter-LED\'s snel geel.</string>
+    <string name="calibration_compass_4">Neus recht omlaag (achter-LED\'s vast geel) en verticaal 720° draaien → langzaam geel/groen.</string>
+    <string name="calibration_compass_5">Drone herstarten.</string>
+    <string name="calibration_compass_video">Officiële kompas-video</string>
+    <string name="calibration_gimbal">Gimbal</string>
+    <string name="calibration_gimbal_note">Zet de drone vlak, gebruik de gimbalklem en volg de officiële video (vereist gimbal-FW 20150521).</string>
+    <string name="calibration_gimbal_video">Officiële gimbal-video</string>
+    <string name="info_close">Sluiten</string>
+    <string name="info_does">Wat doet het</string>
+    <string name="info_tradeoff">Afweging</string>
+    <string name="info_firmware">Firmware-noot</string>
+    <string name="opt_photo_size">Fotoformaat</string>
+    <string name="opt_keep_alive">Keep-alive</string>
+    <string name="camera_sync">Sync</string>
+    <string name="reset_image_defaults">Beeldstandaard herstellen</string>
+    <string name="reset_image_defaults_confirm">Camera- en streamtuning terugzetten naar veilige standaard? Taal, GPS-masker, GPS-wissen en accu-alarm blijven staan.</string>
+    <string name="reset_image_defaults_yes">Herstellen</string>
+    <string name="reset_image_defaults_no">Annuleren</string>
+    <string name="sd_remaining">SD resterend %1$s</string>
+    <string name="back_exit_hint">Druk nogmaals op terug om te sluiten</string>
+    <string name="back_exit_title">Opname stoppen en sluiten?</string>
+    <string name="back_exit_body">De opname loopt nog. Blijven laat de opname doorlopen. Stoppen &amp; sluiten stopt de opname en sluit de app.</string>
+    <string name="back_exit_stay">Blijven</string>
+    <string name="back_exit_stop">Stoppen &amp; sluiten</string>
+    <string name="crash_view">Crashlog bekijken</string>
+    <string name="opt_voice_alerts">Spraakmeldingen</string>
+    <string name="opt_erase_gps">Wis GPS-data</string>
+    <string name="erase_gps_confirm_title">Wis opgeslagen GPS?</string>
+    <string name="erase_gps_confirm_body">Dit wist de versleutelde laatst bekende positie op deze telefoon.</string>
+    <string name="erase_gps_yes">Wis</string>
+    <string name="erase_gps_no">Annuleren</string>
+    <string name="erase_gps_done">GPS-data gewist</string>
+    <string name="advanced_voice">Spraakmeldingen</string>
+    <string name="advanced_voice_pick">Stem</string>
+    <string name="advanced_voice_volume">Alarmvolume</string>
+    <string name="advanced_voice_rate">Spreeksnelheid</string>
+    <string name="advanced_voice_test">Test</string>
+    <string name="advanced_flight_log">Vluchtlog</string>
+    <string name="advanced_flight_log_empty">Nog geen vluchten gelogd.</string>
+    <string name="advanced_last_position">Laatst bekende positie</string>
+    <string name="advanced_last_position_masked">Verborgen · tik om op deze telefoon te tonen</string>
+    <string name="advanced_reveal_position">Tonen</string>
+    <string name="advanced_hide_position">Verbergen</string>
+    <string name="advanced_copy_position">Kopiëren</string>
+    <string name="advanced_open_maps">Openen in Maps</string>
+    <string name="hitbox_settings">HitBox-instellingen</string>
+    <string name="hitbox_color">Kleur</string>
+    <string name="hitbox_style">Kaderstijl</string>
+    <string name="hitbox_stroke">Lijndikte</string>
+    <string name="hitbox_labels">Labels</string>
+    <string name="hitbox_center_dot">Middelpuntje</string>
+    <string name="hitbox_confidence">Drempelwaarde</string>
+    <string name="hitbox_category">Categorieën</string>
+    <string name="hitbox_max_boxes">Max kaders</string>
+    <string name="hitbox_fps">Snelheid</string>
+    <string name="hitbox_model">Model</string>
+    <string name="hitbox_person_alert">Melding bij persoon</string>
+    <string name="hitbox_tap_highlight">Tik om te markeren</string>
+    <string name="hitbox_preview">Live voorbeeld</string>
+    <string name="gallery_format_sd">Formatteer SD</string>
+    <string name="gallery_format_title">MicroSD-kaart formatteren?</string>
+    <string name="gallery_format_body">Alle foto’s en video’s op de microSD-kaart worden permanent gewist. Dit gebruikt cmd=3010&amp;par=1 en formatteert nooit intern flash. Stop eerst de opname.</string>
+    <string name="gallery_format_ack">Ik weet zeker dat alles gewist mag worden</string>
+    <string name="gallery_format_cancel">Annuleren</string>
+    <string name="gallery_format_progress">Bezig met formatteren…</string>
+    <string name="gallery_format_blocked_recording">Stop eerst de opname voordat je de SD-kaart formatteert.</string>
+    <string name="gallery_format_blocked_offline">Camera niet verbonden. Formatteer SD is uitgeschakeld.</string>
+    <string name="gallery_format_blocked_busy">Wacht tot de huidige actie klaar is.</string>
+    <string name="gallery_filter_all">Alles (%1$d)</string>
+    <string name="gallery_filter_videos">Video\'s (%1$d)</string>
+    <string name="gallery_filter_photos">Foto\'s (%1$d)</string>
+    <string name="gallery_resume">Hervat</string>
+    <string name="gallery_discard_partial">Wis</string>
+</resources>

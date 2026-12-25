@@ -1,0 +1,26 @@
+package nl.xiro.xplorerv.net
+
+data class WifiSnapshot(
+    val wifiConnected: Boolean,
+    val ssid: String?,
+    val ssidPermissionGranted: Boolean,
+    val deviceIp: String?,
+    val gateway: String?,
+    val subnet: String?,
+    val wifiBound: Boolean,
+    val boundNetworkLabel: String?,
+    val mobileDataActive: Boolean,
+    val note: String?,
+    val rssiDbm: Int? = null,
+    val signalBars: Int? = null,
+    val rssiAgeMs: Long? = null,
+    val bindState: String = NetworkBindState.SEARCHING.name,
+    val networkEpoch: Long = 0L,
+    val wifiLockAcquired: Boolean = false,
+    val wifiLockRefCount: Int = 0,
+    val wifiLockLastError: String? = null,
+    val linkSpeedMbps: Int? = null,
+    val frequencyMhz: Int? = null,
+    val channel: Int? = null,
+    val processBound: Boolean = false,
+)

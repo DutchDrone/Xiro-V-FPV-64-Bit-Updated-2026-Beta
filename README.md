@@ -73,3 +73,7 @@ Requirements: JDK 17+, Android SDK (compileSdk 35, arm64-v8a), Python 3 (for the
 ## License
 
 MIT License — see LICENSE.
+# XIRO V Companion v1.5.24 stability source
+
+This branch/repository version includes the improved v1.5.24 source archive and release notes. The stability update hardens SD-list parsing, HTTP response limits, and persisted network-address validation. The previously published v1.5.23 APK remains the last built artifact and is not represented as a v1.5.24 APK.
+

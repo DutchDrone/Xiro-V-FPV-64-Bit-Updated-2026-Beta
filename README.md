@@ -1,3 +1,10 @@
+This is my first ever app created with AI. I am no coder or anything, just wanted to bring my drone back to life and share it with my drone friends!!! It must/can have issues or errors, but i have tested it on my phone and seemed to work in my living room without gps. I will very slowly make updates unless someone else likes to finish the job properly! distance and speed not tested for sure.
+
+:D Enjoy
+
+
+
+
 [XIRO-V-Companion-README.txt](https://github.com/user-attachments/files/36850343/XIRO-V-Companion-README.txt)
 # XIRO V Companion (64-bit Android)
 

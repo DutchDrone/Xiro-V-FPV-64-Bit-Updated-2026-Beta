@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XIRO V Companion</string>
+
+    <string name="tab_fpv">FPV</string>
+    <string name="tab_telemetry">Telemetry</string>
+    <string name="tab_more">More</string>
+
+    <string name="more_title">More</string>
+    <string name="more_camera_sd">Camera/SD</string>
+    <string name="more_diagnose">Diagnostics</string>
+    <string name="more_settings">Settings</string>
+    <string name="more_auto_time_sync">Auto time sync</string>
+    <string name="more_battery_vibrate">Battery vibrate (~30%% / ~20%%)</string>
+    <string name="more_battery_sound">Battery tone (~30%% / ~20%%)</string>
+    <string name="language_title">Language / Taal</string>
+    <string name="language_system">System / Systeem</string>
+    <string name="language_dutch">Nederlands</string>
+    <string name="language_english">English</string>
+    <string name="system_info_row">System info</string>
+    <string name="system_info_row_detail">App %1$s · %2$s</string>
+    <string name="system_info_title">System info</string>
+    <string name="system_info_back">Back</string>
+    <string name="system_info_app">App</string>
+    <string name="system_info_version">Version</string>
+    <string name="system_info_build">Build</string>
+    <string name="system_info_abi">ABI</string>
+    <string name="system_info_firmware">Firmware versions</string>
+    <string name="firmware_camera">Camera (UG3300)</string>
+    <string name="firmware_fc">Flight controller (UA3500)</string>
+    <string name="firmware_gimbal">Gimbal / PTZ (UG3300 V)</string>
+    <string name="firmware_extender">Range extender (UI2600)</string>
+    <string name="firmware_live">Live</string>
+    <string name="firmware_last_seen">Last seen</string>
+    <string name="firmware_manual">Manual entry</string>
+    <string name="firmware_manual_hint">Optional version from XIRO Assistant or the original app</string>
+    <string name="firmware_reference">Reference</string>
+    <string name="firmware_reference_pending">Reference pending verified archive</string>
+    <string name="firmware_no_official">No official firmware released</string>
+    <string name="firmware_badge_up_to_date">Up to date</string>
+    <string name="firmware_badge_older">Older</string>
+    <string name="firmware_badge_unknown">Unknown</string>
+    <string name="firmware_badge_no_update">No update</string>
+    <string name="firmware_release_date">Release date</string>
+    <string name="firmware_archive_file">Archive file</string>
+    <string name="firmware_archive_status">Archive status</string>
+    <string name="firmware_reference_url">Reference URL</string>
+    <string name="firmware_open_reference">Open reference link</string>
+    <string name="firmware_safety_note">Reference only — never flashes firmware. Use official XIRO Assistant on Windows only with a full battery.</string>
+    <string name="firmware_refresh_camera">Read camera version (cmd=3012)</string>
+    <string name="unknown_dash">—</string>
+
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="unknown">unknown</string>
+    <string name="copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="export_copy_all">Copy all</string>
+    <string name="export_share_all">Share all</string>
+    <string name="export_unified_title">Log &amp; telemetry</string>
+    <string name="export_unified_note">One report with app settings, Wi-Fi radar, camera readbacks, Link-events, UDP :6800, and passive TCP stats. GPS stays redacted while GPS-redact export is on. Share writes a .txt file.</string>
+    <string name="export_unified_share_title">XIRO V Companion log</string>
+    <string name="export_unified_share_chooser">Share all logs and telemetry</string>
+    <string name="export_unified_busy">Building the full report…</string>
+    <string name="hidden">Hidden</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_note">Xplorer V defaults. Editable.</string>
+    <string name="settings_addresses">Addresses</string>
+    <string name="settings_camera_ip">Camera IP</string>
+    <string name="settings_fc_ip">Flight controller IP</string>
+    <string name="settings_repeater_ip">Range extender / repeater IP</string>
+    <string name="settings_rtsp_url">RTSP URL</string>
+    <string name="settings_presets">Quick presets</string>
+    <string name="settings_presets_note">Presets set camera IP and RTSP.</string>
+    <string name="settings_rtsp_transport">RTSP transport</string>
+    <string name="settings_rtsp_transport_note">Auto is the default: start on UDP and fall back to TCP after about 2.5 s without RTP. UDP stays pure UDP with no fallback and drops corrupt frames instead of waiting on retransmits. TCP is the steadier choice.</string>
+    <string name="settings_sharpening">Preview sharpening</string>
+    <string name="settings_sharpening_note">Optional GPU contrast/edge filter on the live preview. This is sharpening, not extra resolution. Default Off. Compatible with EfficientDet-Lite0 frames.</string>
+    <string name="sharpening_off">Off</string>
+    <string name="sharpening_low">Low</string>
+    <string name="sharpening_medium">Medium</string>
+    <string name="settings_network">Network</string>
+    <string name="settings_timeout">Timeout (ms)</string>
+    <string name="settings_auto_bind">Bind drone Wi-Fi automatically</string>
+    <string name="settings_auto_bind_note">Keep traffic on drone Wi-Fi.</string>
+    <string name="settings_auto_time_sync_note">cmd=3005/3006 once per camera connect. Default on.</string>
+    <string name="settings_battery_vibrate">Battery vibrate</string>
+    <string name="settings_battery_vibrate_note">Low ~30%% and Critical ~20%% on fresh b[52] telemetry.</string>
+    <string name="settings_battery_sound">Battery tone</string>
+    <string name="settings_battery_sound_note">Short tone at the same thresholds.</string>
+    <string name="settings_heartbeat">Heartbeat during FPV</string>
+    <string name="settings_heartbeat_note">cmd=3016 during FPV. Default off.</string>
+    <string name="settings_probe_repeater">Probe 4K repeater 192.168.1.3</string>
+    <string name="settings_probe_7088">Probe TCP/UDP 7088</string>
+    <string name="settings_default_off">Default off.</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_restore">Restore defaults</string>
+    <string name="settings_saved">Settings saved.</string>
+    <string name="settings_restored">Defaults restored.</string>
+    <string name="settings_check_fields">Check the highlighted fields.</string>
+    <string name="error_camera_ip">Invalid IPv4 address for the camera.</string>
+    <string name="error_fc_ip">Invalid IPv4 address for the flight controller.</string>
+    <string name="error_repeater_ip">Invalid IPv4 address for the repeater.</string>
+    <string name="error_rtsp">RTSP URL must start with rtsp:// and include a host.</string>
+    <string name="error_timeout">Timeout must be a whole number between %1$d and %2$d ms.</string>
+
+    <string name="diagnose_title">Diagnostics</string>
+    <string name="diagnose_honest">Real timeouts, no fake success.</string>
+    <string name="diagnose_extender">Range Extender</string>
+    <string name="diagnose_extender_note">Connect to the extender Wi-Fi. Green transmitter LED = camera linked.</string>
+    <string name="diagnose_test_targets">Test: %1$s · %2$s. Repeater/7088 off.</string>
+    <string name="diagnose_wifi">Live Wi-Fi</string>
+    <string name="diagnose_connected">Connected</string>
+    <string name="diagnose_ssid">SSID</string>
+    <string name="diagnose_permission_missing">permission missing</string>
+    <string name="diagnose_device_ip">Device IP</string>
+    <string name="diagnose_gateway">Gateway</string>
+    <string name="diagnose_subnet">Subnet</string>
+    <string name="diagnose_wifi_bound">Wi-Fi bound</string>
+    <string name="diagnose_rssi">RSSI</string>
+    <string name="diagnose_signal">Signal</string>
+    <string name="diagnose_mobile">Mobile data</string>
+    <string name="diagnose_mobile_active">active</string>
+    <string name="diagnose_mobile_unseen">not seen</string>
+    <string name="diagnose_refresh_wifi">Refresh Wi-Fi info</string>
+    <string name="diagnose_full_test">Full drone test</string>
+    <string name="diagnose_timeout">Timeout %1$d ms.</string>
+    <string name="diagnose_test_running">Test running…</string>
+    <string name="diagnose_open_fpv">Go to Live FPV</string>
+    <string name="diagnose_open_fpv_ok">Go to Live FPV (RTSP responded)</string>
+    <string name="diagnose_clear_log">Clear log</string>
+    <string name="diagnose_telemetry">Telemetry</string>
+    <string name="diagnose_telemetry_note">UDP 6800 passive. Altitude, satellites, pitch/roll, speed: — or candidate.</string>
+    <string name="diagnose_log">Diagnostic log</string>
+    <string name="diagnose_no_results">No results yet.</string>
+    <string name="diagnose_share_title">XIRO V diagnostic report</string>
+    <string name="diagnose_share_chooser">Share diagnostic report</string>
+    <string name="diagnose_empty_log">No diagnostic log yet.</string>
+    <string name="diagnose_report_title">XIRO V Companion — diagnostic report</string>
+    <string name="diagnose_generated">Generated: %1$s</string>
+    <string name="diagnose_report_note">Passive UDP 6800 telemetry is active. Unconfirmed fields (altitude, satellites, pitch/roll, speed) stay — or candidate.</string>
+    <string name="diagnose_report_link">Link: UDP stale threshold 1.5 s. TCP 6660 peer-close is normal. RTSP/HTTP/UDP drops are listed below. GPS/Home stay redacted by default.</string>
+    <string name="diagnose_report_gps">GPS safe: green thumb only with b[23]≥5 (tentative threshold), fresh finite GPS+Home, and no jump/drift. Otherwise a red cross.</string>
+    <string name="diagnose_time_sync">Time sync:</string>
+    <string name="diagnose_test_aborted">Test aborted</string>
+    <string name="unknown_error">unknown error</string>
+
+    <string name="telemetry_title">Telemetry</string>
+    <string name="telemetry_note">Heading, GPS, home, UTC, RC live. Altitude/sat/pitch/speed stay —.</string>
+    <string name="telemetry_udp_live">UDP 6800 live (verified)</string>
+    <string name="telemetry_udp_passive">Passive :6800 · 0 bytes to the drone.</string>
+    <string name="telemetry_status">Status</string>
+    <string name="telemetry_packets">Packets / valid</string>
+    <string name="telemetry_bad_checksum">Bad checksum</string>
+    <string name="telemetry_hz">Hz</string>
+    <string name="telemetry_stale">Stale</string>
+    <string name="telemetry_bytes_sent">Application bytes sent</string>
+    <string name="telemetry_udp_pause">Pause UDP 6800</string>
+    <string name="telemetry_udp_start">Start UDP 6800</string>
+    <string name="privacy_show">Show location &amp; Home</string>
+    <string name="privacy_mask">Mask location &amp; Home</string>
+    <string name="telemetry_heading">Heading</string>
+    <string name="telemetry_gps_lat">GPS lat</string>
+    <string name="telemetry_gps_lon">GPS lon</string>
+    <string name="telemetry_home_lat">Home lat</string>
+    <string name="telemetry_home_lon">Home lon</string>
+    <string name="telemetry_hex">Hex: %1$s</string>
+    <string name="telemetry_gps_distance">GPS distance to home point</string>
+    <string name="telemetry_fc_utc">FC UTC</string>
+    <string name="telemetry_battery_candidate">Battery?</string>
+    <string name="export_redacted">Anonymous export (clear GPS)</string>
+    <string name="copy_jsonl">Copy JSONL</string>
+    <string name="share_jsonl">Share JSONL</string>
+    <string name="telemetry_rc">RC channels</string>
+    <string name="telemetry_rc_note">CH1..CH4 · OUT1..OUT3 · ×10</string>
+    <string name="telemetry_no_udp_frame">No live UDP 6800 frame yet.</string>
+    <string name="telemetry_b52_note">b[52] candidate ~%%</string>
+    <string name="telemetry_b69_note">b[69..70] u16 LE, candidate voltage (~raw/200 V?), unconfirmed until a full-charge capture.</string>
+    <string name="telemetry_raw_fields">Raw / unconfirmed fields (UDP 6800)</string>
+    <string name="telemetry_raw_collapse">Collapse raw fields</string>
+    <string name="telemetry_raw_expand">Expand raw fields</string>
+    <string name="telemetry_raw_note">Unconfirmed bytes.</string>
+    <string name="telemetry_no_valid_frame">No valid 98-byte frame yet.</string>
+    <string name="telemetry_tcp_ports">Confirmed TCP ports</string>
+    <string name="telemetry_tcp_note">%1$s · 6666/6662/6660 · read only</string>
+    <string name="telemetry_tcp_stop">Stop TCP capture</string>
+    <string name="telemetry_tcp_start">Start passive listen</string>
+    <string name="telemetry_waiting">waiting…</string>
+    <string name="telemetry_not_started">not started</string>
+    <string name="telemetry_packets_short">Packets</string>
+    <string name="telemetry_bytes">Bytes</string>
+    <string name="telemetry_last_length">Last length</string>
+    <string name="copy_hex">Copy hex log</string>
+    <string name="share_hex">Share hex log</string>
+    <string name="telemetry_zddrone">ZDDroneState (not decoded)</string>
+    <string name="telemetry_zddrone_note">Expected frame lengths: flight state %1$d, flight info %2$d, serial %3$d, ACK %4$d. HJ hypothesis offset=%5$d, skip=%6$d is not a confirmed protocol fact.</string>
+    <string name="telemetry_udp_secondary">UDP passive (secondary)</string>
+    <string name="telemetry_udp_collapse">Collapse UDP section</string>
+    <string name="telemetry_udp_expand">Expand UDP section</string>
+    <string name="telemetry_udp_secondary_note">UDP binds and receives only. UDP 6800 has its own live decoder above. Extra listeners: 9000. UDP 7088 and repeater 8666 only if those opt-in probes are on.</string>
+    <string name="telemetry_udp_listen_stop">Stop UDP listen</string>
+    <string name="telemetry_udp_listen_start">Start UDP listeners</string>
+    <string name="telemetry_no_udp_status">No UDP status yet.</string>
+    <string name="telemetry_hj">Import .hj flight log</string>
+    <string name="telemetry_hj_note">Choose a .hj or .HJ file, for example from /XIRO/hj, Downloads or SD. Analysis is offline and read-only.</string>
+    <string name="telemetry_hj_pick">Choose file</string>
+    <string name="hint_lat">Hint lat (optional)</string>
+    <string name="hint_lon">Hint lon (optional)</string>
+    <string name="hint_alt">Hint alt (optional)</string>
+    <string name="hint_voltage">Hint voltage (optional)</string>
+    <string name="hint_battery">Hint battery (optional)</string>
+    <string name="copy_report">Copy report</string>
+    <string name="share_report">Share report</string>
+    <string name="no_capture">No capture yet.</string>
+    <string name="share_telemetry">Share telemetry</string>
+    <string name="telemetry_clip">XIRO telemetry</string>
+    <string name="gps_safe">GPS fix safe</string>
+    <string name="gps_unsafe">GPS fix not safe</string>
+    <string name="gps_safety_note">Green thumb: drone GPS and Home valid, finite and fresh, b[23]≥5, recent jump ≤15 m/s. Red cross: b[23]&lt;5, missing/stale/NaN GPS or Home, jump &gt;20 m, or indoor drift &gt;25 m. The b[23] threshold is conservative and tentative until an outdoor test.</string>
+
+    <string name="camera_title">Camera &amp; SD</string>
+    <string name="camera_http_note">Novatek HTTP %1$s</string>
+    <string name="camera_supported">Supported commands (3002)</string>
+    <string name="camera_fetch_caps">Fetch capabilities</string>
+    <string name="camera_no_cmd_list">No command list received. Support is not assumed.</string>
+    <string name="camera_info">Camera info</string>
+    <string name="camera_info_note">Camera battery = flight battery. cmd=3019 is Cam-reg, not %%.</string>
+    <string name="camera_info_fetch">Fetch camera info (3017 / 1003 / 3019)</string>
+    <string name="camera_datetime">Date and time</string>
+    <string name="camera_datetime_note">Set camera date with cmd=3005&amp;str=YYYY-MM-DD and time with cmd=3006&amp;str=HH:MM:SS.</string>
+    <string name="camera_sync_phone_time">Send phone time to camera</string>
+    <string name="camera_auto_sync_on">Auto time sync is on: once per camera connect, cmd=3005/3006.</string>
+    <string name="camera_actions">Camera actions</string>
+    <string name="camera_status">Status (3014)</string>
+    <string name="camera_version">Version (3012)</string>
+    <string name="camera_live_start">Start live (2015)</string>
+    <string name="camera_photo">Photo (1001)</string>
+    <string name="camera_video_start">Start video (2001&amp;par=1)</string>
+    <string name="camera_video_stop">Stop video (2001&amp;par=0)</string>
+    <string name="camera_mode_par">Mode parameter par</string>
+    <string name="camera_mode_note">Exact par numbers for cmd=3001 can differ by firmware. Common Novatek values: 0=photo, 1=video, 2=playback — not guaranteed for XIRO.</string>
+    <string name="camera_mode_switch">Switch mode (3001)</string>
+    <string name="camera_extra">Extra camera settings</string>
+    <string name="camera_extra_note">Firmware-dependent. par labels are unverified; current Status comes from cmd=3014. cmd=2023 and cmd=2025 stay off while cmd=3002 does not list them.</string>
+    <string name="camera_stream_res">Stream resolution (2010)</string>
+    <string name="camera_stream_res_note">Live-view presets for cmd=2010. par indices are firmware-dependent and unconfirmed. Log 1 showed 2010=3. Editable par stays available.</string>
+    <string name="camera_stream_bitrate">Stream bitrate (2014, str KB/s)</string>
+    <string name="camera_stream_bitrate_note">SDP showed b=AS:2000 kbps. Novatek docs use str in KB/s. Range 188, Balanced 375, Sharp 563. Status is not the bitrate. On rejection you see the real XML.</string>
+    <string name="camera_movie_res">Recording resolution (2002)</string>
+    <string name="camera_movie_res_note">Presets are firmware-dependent; par is unconfirmed. After cmd=2002 the app re-reads cmd=3014 (and cmd=2009 if supported) and shows the actual 2002= value.</string>
+    <string name="camera_720p_note">150827 release notes say 720p 30→60 fps, so 720p30 may be absent on that firmware.</string>
+    <string name="camera_nt96655_note">NT96655 hardware max: 1080p30 / 720p60 / 480p120 (no 1080p60). 480p120 depends on Xplorer V firmware support and may reject or fall back to 480p60. UG3300EN.bin readable strings only show 640x480p60; there is no explicit 480p120 string.</string>
+    <string name="camera_ug3300_strings_note">UG3300EN.bin readable strings only show 640x480p60. Treat 480p 120 fps as a draft firmware test, not a confirmed mode.</string>
+    <string name="res_1080p30">1080p 30 fps (par=0?)</string>
+    <string name="res_720p60">720p 60 fps (par=1?)</string>
+    <string name="res_720p30">720p 30 fps (par=2?)</string>
+    <string name="res_480p120">480p 120 fps (Slow-Mo) (par=3?)</string>
+    <string name="camera_movie_bitrate_note">cmd=2013 str is KB/s, not kbit/s. Official Novatek docs suggest 1450 KB/s (~11.6 Mbps) for 1080p. After a write the app queries cmd=2009 before and after; a drop in max record time is the honest check because Status=0 can still mean the firmware capped the bitrate.</string>
+    <string name="camera_bitrate_ground_tip">Ground-test tip: record one short clip on the ground before flying. The encoder/RAM buffer may cap or reject very high bitrates even when the SD card is Class 10 / U1.</string>
+    <string name="bitrate_preset">%1$s Mbps (%2$s KB/s)</string>
+    <string name="bitrate_mbps_live">≈ %1$s Mbps (KB/s × 8 / 1000)</string>
+    <string name="camera_set_movie_bitrate">Set recording bitrate %1$s KB/s</string>
+    <string name="res_par_unconfirmed">par unconfirmed</string>
+    <string name="live_par_preset">Live-view par=%1$s (unconfirmed)</string>
+    <string name="live_par_3">Live-view par=3 (Log 1 showed 2010=3)</string>
+    <string name="camera_movie_bitrate">Recording bitrate (2013, str KB/s)</string>
+    <string name="camera_photo_res">Photo resolution (1002)</string>
+    <string name="camera_hdr">HDR/WDR (2004)</string>
+    <string name="camera_ev">Exposure/EV (2005)</string>
+    <string name="camera_flip">Mirror/flip (2023)</string>
+    <string name="camera_fw_note">Firmware UG3300_C_FW_4.9.1_150827_H does not list cmd=2023 or cmd=2025 in cmd=3002. Recording bitrate uses cmd=2013&amp;str=, stream bitrate cmd=2014&amp;str=.</string>
+    <string name="camera_sd_files">SD card files (3015)</string>
+    <string name="camera_fetch_files">Fetch file list</string>
+    <string name="camera_hide_xml">Hide raw XML</string>
+    <string name="camera_show_xml">Show raw XML</string>
+    <string name="camera_no_xml">No XML yet.</string>
+    <string name="camera_empty_list">List is empty or the format was not recognized.</string>
+    <string name="camera_unnamed">(unnamed)</string>
+    <string name="camera_thumb_loading">Loading thumbnail…</string>
+    <string name="camera_path">Path: %1$s</string>
+    <string name="camera_size_time">Size: %1$s  Time: %2$s</string>
+    <string name="camera_screennail">Screennail (4002)</string>
+    <string name="camera_download">Download to DCIM/XIRO</string>
+    <string name="camera_cancel_download">Cancel download</string>
+    <string name="camera_custom">Custom command</string>
+    <string name="camera_par_optional">par (optional)</string>
+    <string name="camera_str_optional">str (optional)</string>
+    <string name="camera_url">URL: %1$s</string>
+    <string name="camera_cmd_int">cmd must be a whole number.</string>
+    <string name="camera_send">Send</string>
+    <string name="camera_send_title">Send %1$s</string>
+    <string name="camera_last_response">Last response</string>
+    <string name="camera_http_latency">HTTP: %1$s  Latency: %2$d ms</string>
+    <string name="camera_none">none</string>
+    <string name="camera_error">Error: %1$s</string>
+    <string name="camera_empty_body">(empty body)</string>
+    <string name="camera_http_none">none</string>
+
+    <string name="fpv_controls">FPV controls</string>
+    <string name="fpv_hud">HUD</string>
+    <string name="fpv_crosshair">Crosshair</string>
+    <string name="fpv_live_data">Live data</string>
+    <string name="fpv_detection">HitBox</string>
+    <string name="fpv_link_none">Link: no counters yet</string>
+    <string name="fpv_link_note">RTSP %1$s · UDP stale 1.5 s · TCP 6660 close is normal</string>
+    <string name="fpv_capture_stop">Stop passive capture</string>
+    <string name="fpv_capture_start">Start passive capture</string>
+    <string name="fpv_udp_packets">UDP 6800 %1$d pkt · TCP bytes sent %2$d</string>
+    <string name="fpv_share_jsonl">Share JSONL</string>
+    <string name="fpv_connecting">Connecting to %1$s</string>
+    <string name="player_connecting">Connecting</string>
+    <string name="fpv_camera">Camera</string>
+    <string name="fpv_hdr">HDR %1$s</string>
+    <string name="on">on</string>
+    <string name="off">off</string>
+    <string name="fpv_record_res">Recording resolution %1$s</string>
+    <string name="fpv_movie_res_note">Recording resolution cmd=2002 · current 2002=%1$s (firmware-dependent, par unconfirmed)</string>
+    <string name="fpv_set_movie_res">Set recording resolution par=%1$s</string>
+    <string name="fpv_stream_res_note">Stream resolution cmd=2010 · current par=%1$s (firmware-dependent)</string>
+    <string name="fpv_set_stream_res">Set stream resolution par=%1$s</string>
+    <string name="fpv_stream_br_note">Stream bitrate cmd=2014 · str in KB/s (Novatek). SDP b=AS:2000 is kbps.</string>
+    <string name="fpv_set_stream_br">Set stream bitrate %1$s KB/s</string>
+    <string name="fpv_movie_br_note">Recording bitrate cmd=2013 · str in KB/s (not kbit/s). cmd=2025 is not in cmd=3002.</string>
+    <string name="fpv_set_movie_br">Set recording bitrate %1$s KB/s</string>
+    <string name="fpv_photo_res_note">Photo resolution cmd=1002 · current par=%1$s</string>
+    <string name="fpv_time_sync">Time sync</string>
+    <string name="fpv_clock_warning">Camera clock 1969/1970 or unset</string>
+    <string name="fpv_battery_note">Candidate battery %1$s (b[52], ~%% until a full-charge capture). %2$s. Not confirmed yet.</string>
+    <string name="fpv_mode">Mode</string>
+    <string name="fpv_window">Window</string>
+    <string name="fpv_fullscreen">Fullscreen</string>
+    <string name="fpv_tune">Controls</string>
+    <string name="fpv_photo_cd">Photo</string>
+    <string name="fpv_record_start">Start recording</string>
+    <string name="fpv_record_stop">Stop recording</string>
+    <string name="fpv_battery_cd">Candidate battery</string>
+    <string name="fpv_camera_unreachable">Camera unreachable — check the Wi-Fi LED on the transmitter</string>
+    <string name="fpv_reconnecting">Reconnecting…</string>
+    <string name="fpv_home_line_masked">Home %1$s · GPS distance to home point %2$s</string>
+    <string name="fpv_home_line">Home %1$s, %2$s · GPS distance to home point %3$s</string>
+    <string name="fpv_udp_paused">UDP 6800 paused</string>
+    <string name="fpv_udp_stale">UDP 6800 stale · %1$d pkt</string>
+    <string name="fpv_udp_live">UDP 6800 %1$s · %2$d pkt</string>
+    <string name="fpv_no_wifi">no Wi-Fi</string>
+    <string name="fpv_bound">bound</string>
+    <string name="fpv_unbound">not bound</string>
+    <string name="fpv_rec_off">REC off</string>
+    <string name="fpv_hb_fail">HB FAIL</string>
+    <string name="fpv_mode_raw">Mode raw=%1$s</string>
+    <string name="fpv_mode_unknown">Mode —</string>
+    <string name="cam_reg">Cam-reg: %1$s</string>
+    <string name="cam_reg_value">Cam-reg: %1$d (%2$s)</string>
+    <string name="battery_low">Low ~%1$d%%</string>
+    <string name="battery_critical">Critical ~%1$d%%</string>
+    <string name="player_idle">Idle / not connected</string>
+    <string name="player_buffering">Buffering…</string>
+    <string name="player_live">Live</string>
+    <string name="player_ended">Stream ended</string>
+    <string name="player_unknown">Unknown status</string>
+    <string name="player_error">Error</string>
+    <string name="player_not_connected">Not connected yet</string>
+    <string name="player_playback_error">playback error</string>
+
+    <string name="cmd_1001">Take photo</string>
+    <string name="cmd_1002">Photo resolution</string>
+    <string name="cmd_1003">Remaining photos</string>
+    <string name="cmd_2001">Video recording</string>
+    <string name="cmd_2002">Video resolution</string>
+    <string name="cmd_2004">HDR/WDR</string>
+    <string name="cmd_2005">Exposure/EV</string>
+    <string name="cmd_2010">Stream resolution</string>
+    <string name="cmd_2013">Recording bitrate (str, KB/s)</string>
+    <string name="cmd_2014">Stream bitrate (str, KB/s)</string>
+    <string name="cmd_2015">Live view</string>
+    <string name="cmd_2016">Recording time</string>
+    <string name="cmd_2023">Mirror/flip image</string>
+    <string name="cmd_2025">Bitrate cmd=2025 (not in cmd=3002)</string>
+    <string name="cmd_3001">Switch mode</string>
+    <string name="cmd_3002">Supported commands</string>
+    <string name="cmd_3005">Set date</string>
+    <string name="cmd_3006">Set time</string>
+    <string name="cmd_3012">Firmware version</string>
+    <string name="cmd_3014">Current status</string>
+    <string name="cmd_3015">File list</string>
+    <string name="cmd_3016">Heartbeat</string>
+    <string name="cmd_3017">Free SD space</string>
+    <string name="cmd_3019">Novatek battery register</string>
+    <string name="cmd_4001">Thumbnail</string>
+    <string name="cmd_4002">Screennail</string>
+    <string name="cmd_4003">Delete file</string>
+    <string name="cmd_unknown">Unknown command</string>
+
+    <string name="novatek_no_answer">No answer: %1$s</string>
+    <string name="novatek_no_xml">No recognizable XML for cmd=%1$d. Raw response stays visible.</string>
+    <string name="novatek_cmd_failed">Camera reports error/unsupported for cmd=%1$d (Status=%2$s).</string>
+    <string name="novatek_photos">Remaining photos according to camera: %1$d</string>
+    <string name="novatek_sd">Free SD space according to camera: %1$s (%2$d bytes)</string>
+    <string name="novatek_cam_reg">Novatek battery register cmd=3019: %1$s (value %2$d). This is not the I2C flight battery; the camera has no separate battery.</string>
+    <string name="novatek_caps_empty">cmd=3002 returned no command list. Extra functions stay optional and are not shown as supported.</string>
+    <string name="novatek_caps">Camera reports %1$d supported commands.</string>
+    <string name="novatek_caps_known"> Known in this app: %1$s.</string>
+    <string name="novatek_caps_other"> Other firmware IDs: %1$s.</string>
+    <string name="novatek_gate_unknown">No cmd=3002 list yet. This command is tested honestly; an error means no support.</string>
+    <string name="novatek_gate_missing">cmd=%1$d is not in this camera\'s cmd=3002 list. The button stays available to show the real firmware response.</string>
+    <string name="novatek_write_disabled">cmd=%1$d is disabled: firmware %2$s does not list this command in cmd=3002.</string>
+    <string name="novatek_write_off">cmd=%1$d is not in this camera\'s cmd=3002 list. The write button stays off.</string>
+    <string name="battery_full">full</string>
+    <string name="battery_medium">medium</string>
+    <string name="battery_low_reg">low</string>
+    <string name="battery_empty">empty</string>
+    <string name="battery_exhausted">exhausted</string>
+    <string name="battery_charging">charging</string>
+    <string name="battery_unknown_reg">unknown firmware value</string>
+    <string name="cam_reg_short_full">full</string>
+    <string name="cam_reg_short_med">med</string>
+    <string name="cam_reg_short_low">low</string>
+    <string name="cam_reg_short_empty">empty</string>
+    <string name="cam_reg_short_charge">charging</string>
+
+    <string name="time_sync_ok">Time synchronized (%1$s %2$s)</string>
+    <string name="time_sync_fail">Time sync failed. %1$s · %2$s</string>
+    <string name="time_sync_none">No automatic time sync yet.</string>
+    <string name="time_syncing">Synchronizing: %1$s %2$s</string>
+
+    <string name="wifi_none">No Wi-Fi connection.</string>
+    <string name="wifi_ssid_hidden">SSID hidden: location or nearby Wi-Fi permission missing.</string>
+    <string name="wifi_mobile_bound">Mobile data is active; binding keeps drone traffic on Wi-Fi.</string>
+    <string name="wifi_seen_unbound">Wi-Fi seen, but not bound yet.</string>
+    <string name="wifi_active_other">Active system network is not the drone Wi-Fi.</string>
+
+    <string name="status_paused">paused</string>
+    <string name="status_binding">binding…</string>
+    <string name="status_stopped">stopped</string>
+    <string name="status_stale">no signal / stale</string>
+    <string name="status_bound_rx">bound, receive only</string>
+    <string name="status_live">live</string>
+    <string name="status_connected_ro">connected, read only</string>
+    <string name="status_peer_closed">peer closed, reconnecting</string>
+    <string name="status_error">error: %1$s</string>
+    <string name="status_not_started">not started</string>
+
+    <string name="zd_gps_lat">Current GPS lat</string>
+    <string name="zd_gps_lon">Current GPS lon</string>
+    <string name="zd_start_lat">Start GPS lat</string>
+    <string name="zd_start_lon">Start GPS lon</string>
+    <string name="zd_target_lat">Target GPS lat</string>
+    <string name="zd_target_lon">Target GPS lon</string>
+    <string name="zd_gps_quality">GPS quality</string>
+    <string name="zd_sats">Satellites</string>
+    <string name="zd_gps_vel_x">GPS speed X</string>
+    <string name="zd_gps_vel_y">GPS speed Y</string>
+    <string name="zd_baro">Barometric height above ground</string>
+    <string name="zd_target_height">Target height</string>
+    <string name="zd_distance">Distance to waypoint</string>
+    <string name="zd_heading">Course / heading</string>
+    <string name="zd_pitch">Pitch</string>
+    <string name="zd_roll">Roll</string>
+    <string name="zd_speed_x">Filtered X speed</string>
+    <string name="zd_speed_y">Filtered Y speed</string>
+    <string name="zd_speed_d">Filtered D speed</string>
+    <string name="zd_acc_fwd">Forward acceleration</string>
+    <string name="zd_acc_back">Backward acceleration</string>
+    <string name="zd_acc_right">Right acceleration</string>
+    <string name="zd_acc_down">Down acceleration</string>
+    <string name="zd_power">Battery charge</string>
+    <string name="zd_voltage">Flight controller voltage</string>
+    <string name="zd_temp">Temperature</string>
+    <string name="zd_ptz">Gimbal status</string>
+    <string name="zd_ptz_radius">Gimbal circle radius</string>
+    <string name="zd_gear">Flight gear</string>
+    <string name="zd_control">Current control status</string>
+    <string name="zd_rc_alarm">Remote alarm</string>
+    <string name="zd_motor_lock">Motor lock</string>
+    <string name="zd_shake">Shake</string>
+    <string name="zd_shock">Shock</string>
+    <string name="zd_start_time">Startup time</string>
+    <string name="zd_takeoff">Takeoff time</string>
+    <string name="zd_flight_time">Total flight time</string>
+    <string name="zd_task">Task number</string>
+    <string name="zd_waypoints">Uploaded waypoints</string>
+    <string name="zd_version">Version</string>
+
+    <string name="detect_object">object</string>
+    <string name="hj_read_fail">File could not be read.</string>
+    <string name="hj_import_fail">Import failed</string>
+    <string name="hj_unknown_name">unknown.hj</string>
+
+    <string name="camera_capacity_note">cmd=2009 remaining: %1$s s (%2$s min). cmd=3017 free: %3$s.</string>
+    <string name="camera_digital_zoom">Digital zoom (2031, camera)</string>
+    <string name="camera_digital_zoom_note">Camera-side cmd=2031. par is firmware-dependent and unconfirmed. After a write the app re-reads cmd=3014. This is separate from Preview zoom on the live image.</string>
+    <string name="camera_preview_zoom_note">Preview zoom is client-side pinch 1×–4× on the live image. Double-tap resets to 1×. It does not send cmd=2031.</string>
+    <string name="camera_anti_flicker">Anti-flicker (3080)</string>
+    <string name="camera_anti_flicker_note">cmd=3014 showed 3080=1. 50/60 Hz mapping is unconfirmed; editable par stays available. After a write the app re-reads cmd=3014.</string>
+    <string name="camera_photo_in_movie">Photo during recording (2017)</string>
+    <string name="camera_photo_in_movie_note">Sends cmd=2017 while recording. Firmware errors such as Status=-13 are shown as-is.</string>
+    <string name="camera_pro_image">Pro image</string>
+    <string name="camera_pro_image_note">Collapsed by default. Sharpness 2033, ISO 2030, white balance 2032, metering 2034, burst 2035, photo format 1020. Each write re-reads cmd=3014. par values are unconfirmed.</string>
+    <string name="camera_sharpness">Sharpness (2033)</string>
+    <string name="camera_iso">ISO (2030)</string>
+    <string name="camera_wb">White balance (2032)</string>
+    <string name="camera_metering">Metering (2034)</string>
+    <string name="camera_burst">Burst (2035)</string>
+    <string name="camera_photo_format">Photo format/size (1020)</string>
+    <string name="fpv_stream_stats">Stream stats</string>
+    <string name="fpv_preview_zoom">Preview zoom %1$s</string>
+    <string name="fpv_camera_zoom">Camera 2031</string>
+    <string name="fpv_quick_range">Range</string>
+    <string name="fpv_quick_balanced">Balanced</string>
+    <string name="fpv_quick_sharp">Sharp</string>
+    <string name="fpv_quick_note">Quick presets combine cmd=2010 + cmd=2014 after cmd=2015 stop/start. Range 188 KB/s, Balanced 375 KB/s, Sharp 563 KB/s. After a write the app re-reads cmd=3014.</string>
+    <string name="fpv_photo_in_movie_cd">Photo during recording</string>
+    <string name="diagnose_bundle">Export diagnostic bundle</string>
+    <string name="diagnose_bundle_note">Includes cmd=3002, cmd=3014, cmd=2009, cmd=3017, RTSP SDP + parsed H.264 SPS, last 2002/2010/2013/2014 results with cmd=2009, stream transport/FPS/bitrate, and a GPS-redacted UDP :6800 summary. gpsRedacted stays ON by default.</string>
+    <string name="diagnose_bundle_share">Share diagnostic bundle</string>
+    <string name="system_info_bundle">Diagnostic bundle</string>
+    <string name="tab_fly">Fly</string>
+    <string name="tab_camera">Camera</string>
+    <string name="tab_sd">SD</string>
+    <string name="tab_options">Options</string>
+    <string name="value_on">On</string>
+    <string name="value_off">Off</string>
+    <string name="opt_video">Video</string>
+    <string name="opt_bitrate">Bitrate</string>
+    <string name="opt_flicker">Anti-flicker</string>
+    <string name="opt_sharpening">Sharpening</string>
+    <string name="opt_stream_preset">Stream preset</string>
+    <string name="opt_camera_zoom">Camera zoom</string>
+    <string name="opt_detection">HitBox</string>
+    <string name="opt_battery_alert">Battery alert</string>
+    <string name="opt_gps_mask">GPS mask</string>
+    <string name="opt_language">Language</string>
+    <string name="opt_buffer">Buffer</string>
+    <string name="video_1080p30">1080p30</string>
+    <string name="video_720p60">720p60</string>
+    <string name="video_720p30">720p30</string>
+    <string name="video_480p120">480p120</string>
+    <string name="flicker_50">50 Hz</string>
+    <string name="flicker_60">60 Hz</string>
+    <string name="battery_alert_on" formatted="false">On (30%/20%)</string>
+    <string name="language_system_short">System</string>
+    <string name="options_display">Display</string>
+    <string name="options_safety">Safety</string>
+    <string name="options_app">App</string>
+    <string name="options_advanced">Advanced &amp; Diagnostics</string>
+    <string name="gallery_free">Free SD: %1$s</string>
+    <string name="gallery_refresh">Refresh</string>
+    <string name="gallery_empty">No files yet.</string>
+    <string name="gallery_download">Download</string>
+    <string name="gallery_preview">Preview</string>
+    <string name="advanced_camera_tech">Camera tools</string>
+    <string name="advanced_pro_image">Pro image</string>
+    <string name="advanced_crash_log">Crash log</string>
+    <string name="advanced_crash_none">No crash log.</string>
+    <string name="fpv_quick_auto">Auto</string>
+    <string name="fpv_speed">Speed</string>
+    <string name="calibration_title">Calibration</string>
+    <string name="calibration_subtitle">Remote controller only (no app command)</string>
+    <string name="calibration_compass">Compass</string>
+    <string name="calibration_compass_1">Place drone level and power on; wait for blinking green (GPS) or yellow (Attitude).</string>
+    <string name="calibration_compass_2">Hold left stick (throttle) all the way down + press `IOC` 6× (3 on/off cycles), then release → rear LEDs solid green.</string>
+    <string name="calibration_compass_3">Rotate drone horizontally 720° (2 full turns) → rear LEDs fast yellow.</string>
+    <string name="calibration_compass_4">Point nose straight down (rear LEDs solid yellow) and rotate vertically 720° → slow yellow/green.</string>
+    <string name="calibration_compass_5">Restart the drone.</string>
+    <string name="calibration_compass_video">Official compass video</string>
+    <string name="calibration_gimbal">Gimbal</string>
+    <string name="calibration_gimbal_note">Place drone level, attach the gimbal clamp, and follow the official video (requires gimbal FW 20150521).</string>
+    <string name="calibration_gimbal_video">Official gimbal video</string>
+    <string name="info_close">Close</string>
+    <string name="info_does">What it does</string>
+    <string name="info_tradeoff">Trade-off</string>
+    <string name="info_firmware">Firmware note</string>
+    <string name="opt_photo_size">Photo size</string>
+    <string name="opt_keep_alive">Keep-alive</string>
+    <string name="camera_sync">Sync</string>
+    <string name="reset_image_defaults">Reset image defaults</string>
+    <string name="reset_image_defaults_confirm">Reset camera and stream tuning to safe defaults? Language, GPS mask, GPS-redact, and battery alerts stay as they are.</string>
+    <string name="reset_image_defaults_yes">Reset</string>
+    <string name="reset_image_defaults_no">Cancel</string>
+    <string name="sd_remaining">SD remaining %1$s</string>
+    <string name="back_exit_hint">Press back again to exit</string>
+    <string name="back_exit_title">Stop recording and close?</string>
+    <string name="back_exit_body">Recording is still running. Stay keeps recording. Stop &amp; exit stops recording and closes the app.</string>
+    <string name="back_exit_stay">Stay</string>
+    <string name="back_exit_stop">Stop &amp; exit</string>
+    <string name="crash_view">View crash log</string>
+    <string name="opt_voice_alerts">Voice alerts</string>
+    <string name="opt_erase_gps">Erase GPS data</string>
+    <string name="erase_gps_confirm_title">Erase stored GPS?</string>
+    <string name="erase_gps_confirm_body">This deletes the encrypted last-known position on this phone.</string>
+    <string name="erase_gps_yes">Erase</string>
+    <string name="erase_gps_no">Cancel</string>
+    <string name="erase_gps_done">GPS data erased</string>
+    <string name="advanced_voice">Voice alerts</string>
+    <string name="advanced_voice_pick">Voice</string>
+    <string name="advanced_voice_volume">Alert volume</string>
+    <string name="advanced_voice_rate">Speech rate</string>
+    <string name="advanced_voice_test">Test</string>
+    <string name="advanced_flight_log">Flight log</string>
+    <string name="advanced_flight_log_empty">No flights logged yet.</string>
+    <string name="advanced_last_position">Last known position</string>
+    <string name="advanced_last_position_masked">Hidden · tap to reveal on this phone</string>
+    <string name="advanced_reveal_position">Reveal</string>
+    <string name="advanced_hide_position">Hide</string>
+    <string name="advanced_copy_position">Copy</string>
+    <string name="advanced_open_maps">Open in Maps</string>
+    <string name="hitbox_settings">HitBox settings</string>
+    <string name="hitbox_color">Color</string>
+    <string name="hitbox_style">Box style</string>
+    <string name="hitbox_stroke">Line width</string>
+    <string name="hitbox_labels">Labels</string>
+    <string name="hitbox_center_dot">Center dot</string>
+    <string name="hitbox_confidence">Confidence</string>
+    <string name="hitbox_category">Categories</string>
+    <string name="hitbox_max_boxes">Max boxes</string>
+    <string name="hitbox_fps">Speed</string>
+    <string name="hitbox_model">Model</string>
+    <string name="hitbox_person_alert">Person alert</string>
+    <string name="hitbox_tap_highlight">Tap to highlight</string>
+    <string name="hitbox_preview">Live preview</string>
+    <string name="gallery_format_sd">Format SD</string>
+    <string name="gallery_format_title">Format microSD card?</string>
+    <string name="gallery_format_body">All photos and videos on the microSD card will be permanently deleted. This uses cmd=3010&amp;par=1 and never formats internal flash. Stop recording first.</string>
+    <string name="gallery_format_ack">I understand all files will be erased</string>
+    <string name="gallery_format_cancel">Cancel</string>
+    <string name="gallery_format_progress">Formatting…</string>
+    <string name="gallery_format_blocked_recording">Stop recording before formatting the SD card.</string>
+    <string name="gallery_format_blocked_offline">Camera disconnected. Format SD is disabled.</string>
+    <string name="gallery_format_blocked_busy">Wait until the current action finishes.</string>
+    <string name="gallery_filter_all">All (%1$d)</string>
+    <string name="gallery_filter_videos">Videos (%1$d)</string>
+    <string name="gallery_filter_photos">Photos (%1$d)</string>
+    <string name="gallery_resume">Resume</string>
+    <string name="gallery_discard_partial">Delete</string>
+</resources>

@@ -1,3 +1,6 @@
+WARNING!! THIS APP NEEDS SOME GOOD TESTING BEFORE YOU FLY! MAYBE IT WORKS FINE, OR NOT! PLEASE BE SAFE! 
+
+
 This is my first ever app created with AI. I am no coder or anything, just wanted to bring my drone back to life and share it with my drone friends!!! It must/can have issues or errors, but i have tested it on my phone and seemed to work in my living room without gps. I will very slowly make updates unless someone else likes to finish the job properly! distance and speed not tested for sure.
 
 :D Enjoy

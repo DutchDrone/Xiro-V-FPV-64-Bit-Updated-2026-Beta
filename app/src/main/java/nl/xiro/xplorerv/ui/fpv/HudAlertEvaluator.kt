@@ -1,6 +1,7 @@
 package nl.xiro.xplorerv.ui.fpv
 
 import androidx.compose.runtime.Immutable
+import nl.xiro.xplorerv.telemetry.BatteryThresholds
 
 @Immutable
 enum class AlertSeverity {
@@ -52,8 +53,8 @@ data class HudAlertState(
  * Pure HUD severity. Unknown dashes stay NORMAL. Unconfirmed temp/voltage never alarm.
  */
 object HudAlertEvaluator {
-    const val BATTERY_WARN_MAX = 30
-    const val BATTERY_CRITICAL_MAX = 20
+    const val BATTERY_WARN_MAX = BatteryThresholds.WARN
+    const val BATTERY_CRITICAL_MAX = BatteryThresholds.CRITICAL
     const val SD_WARN_BYTES = 1_610_612_736L // 1.5 GiB
     const val SD_CRITICAL_BYTES = 524_288_000L // 500 MB
     const val RECORD_WARN_SECONDS = 5 * 60L

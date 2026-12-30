@@ -123,14 +123,15 @@ Signing is documented only. This baseline does not change it.
 
 ## Duplication and competing decisions
 
-Battery state is decided in more than one place:
+Battery thresholds live in `BatteryThresholds`:
 
-- `VoiceAlertMachine.speakBattery` — spoken 30 / 20 / 15 / 10 with an 18 s category cooldown
-- `BatteryAlertMachine` — HUD/beep/vibrate at 30 and 20, one-shot per session
-- `HudAlertEvaluator.batterySeverity` — HUD colour from the current percent
-- `FlightSafetyTicker` peak label — `<=20` CRITICAL, `<=30` WARNING
+- Beep, vibration, and HUD warn at 30% and go critical at 20%.
+- Voice speaks 30 / 20 / 15 / 10. The extra 15% and 10% spoken levels are intended.
+- A level re-arms only after the reading rises above threshold + 5%.
+- A rise above 35% is treated as a battery swap: every level re-arms and voice cooldown/severity memory clears.
+- Tab switch, `onStart`/`onStop`, UDP restart, and `finishSession()` do not reset battery or voice alert state. The first fresh sample after resume therefore still sees the previous reading, and a drop that happened off-tab is announced once at the most severe crossed voice level.
 
-Voice, beep/vibrate, and HUD therefore do not share one decision path.
+`VoiceAlertMachine`, `BatteryAlertMachine`, `HudAlertEvaluator`, and the `FlightSafetyTicker` peak label read those constants. Voice still has its own 18 s category cooldown, with a higher-severity crossing allowed to bypass it.
 
 TTS configuration is applied in `FlightVoiceAlerts.ensureEngineLocked()` before `AndroidVoiceTtsEngine.initialize()` creates the `TextToSpeech` instance. The v1.5.31 fake accepts those setters before init; the Android adapter ignores them while `tts` is still null.
 

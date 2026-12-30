@@ -625,8 +625,6 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
     fun startUdp6800() {
         app.networkManager.refresh()
         app.udp6800Listener.start()
-        app.batteryAlerts.resetSession()
-        app.voiceAlerts.resetSession()
         publishCapture(app.telemetryListener.isRunning())
     }
 

@@ -12,9 +12,9 @@ data class BatteryAlertEvent(
  * Reset als de kandidaat weer meer dan 5% boven de drempel komt, of bij resetSession().
  */
 class BatteryAlertMachine(
-    private val lowThreshold: Int = 30,
-    private val criticalThreshold: Int = 20,
-    private val hysteresisPct: Int = 5,
+    private val lowThreshold: Int = BatteryThresholds.WARN,
+    private val criticalThreshold: Int = BatteryThresholds.CRITICAL,
+    private val hysteresisPct: Int = BatteryThresholds.HYSTERESIS_PCT,
 ) {
     private var lastPct: Int? = null
     private var firedLow = false

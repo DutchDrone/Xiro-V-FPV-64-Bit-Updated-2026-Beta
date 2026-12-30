@@ -3,6 +3,7 @@ package nl.xiro.xplorerv.gps
 import nl.xiro.xplorerv.XiroApp
 import nl.xiro.xplorerv.data.AppSettings
 import nl.xiro.xplorerv.data.UiLanguage
+import nl.xiro.xplorerv.telemetry.BatteryThresholds
 import nl.xiro.xplorerv.telemetry.GpsFixSafety
 import nl.xiro.xplorerv.telemetry.XiroTelemetryDecoder
 import nl.xiro.xplorerv.ui.fpv.FpvHudFormat
@@ -100,8 +101,8 @@ class FlightSafetyTicker(private val app: XiroApp) {
             val udpLive = live.listening && !live.stale && frame != null
             speed.update(live, nowMs)
             val peak = when {
-                sample.cameraWriteFailed || (batteryPct != null && batteryPct <= 20) -> "CRITICAL"
-                !gpsSafe && udpLive || playerLost || (batteryPct != null && batteryPct <= 30) -> "WARNING"
+                sample.cameraWriteFailed || (batteryPct != null && batteryPct <= BatteryThresholds.CRITICAL) -> "CRITICAL"
+                !gpsSafe && udpLive || playerLost || (batteryPct != null && batteryPct <= BatteryThresholds.WARN) -> "WARNING"
                 else -> "NORMAL"
             }
             val finished = session.onTick(
@@ -121,8 +122,6 @@ class FlightSafetyTicker(private val app: XiroApp) {
     fun finishSession(nowMs: Long = nl.xiro.xplorerv.time.Clocks.elapsedRealtime()) {
         runCatching {
             session.finishIfNeeded(nowMs)?.let { app.flightLog.append(it) }
-            app.batteryAlerts.resetSession()
-            app.voiceAlerts.resetSession()
         }
     }
 }

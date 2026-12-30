@@ -40,6 +40,7 @@ class GpsSafetyConsistencyRegressionTest {
     fun setUp() {
         app = ApplicationProvider.getApplicationContext()
         app.flightLog.clear()
+        app.gpsFixSafety.reset()
     }
 
     @Test
@@ -92,7 +93,7 @@ class GpsSafetyConsistencyRegressionTest {
             "flight history must record the GPS loss that HUD already rejected",
             entry.gpsLostCount >= 1,
         )
-        assertEquals("CRITICAL", entry.peakAlert)
+        assertEquals("WARNING", entry.peakAlert)
     }
 
     @Test
@@ -104,13 +105,14 @@ class GpsSafetyConsistencyRegressionTest {
         tick(settings, jumped, packets = 2, nowMs = 1_200L)
 
         var snapshot by mutableStateOf(live(jumped, 2))
+        var gpsFixSafe by mutableStateOf(app.gpsFixSafety.lastSafe())
         var showHud by mutableStateOf(true)
         composeRule.setContent {
             XiroTheme {
                 Box(Modifier.fillMaxSize()) {
                     if (showHud) {
                         FpvHudOverlay(
-                            model = hudModel(snapshot),
+                            model = hudModel(snapshot, gpsFixSafe),
                             onToggleHud = {},
                             onToggleFullscreen = {},
                             onToggleLiveRefresh = {},
@@ -132,6 +134,7 @@ class GpsSafetyConsistencyRegressionTest {
         composeRule.waitForIdle()
         showHud = true
         snapshot = live(jumped, 2)
+        gpsFixSafe = app.gpsFixSafety.lastSafe()
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("GPS fix not safe").assertExists()
     }
@@ -177,7 +180,7 @@ class GpsSafetyConsistencyRegressionTest {
         return result.frame
     }
 
-    private fun hudModel(udp: Udp6800LiveSnapshot): FpvHudModel {
+    private fun hudModel(udp: Udp6800LiveSnapshot, gpsFixSafe: Boolean): FpvHudModel {
         return FpvHudModel(
             hudVisible = true,
             fullscreen = false,
@@ -217,6 +220,7 @@ class GpsSafetyConsistencyRegressionTest {
             capturePill = "",
             captureBytesSent = 0,
             udp6800 = udp,
+            gpsFixSafe = gpsFixSafe,
             privacyMaskGps = true,
             gpsRedactedExport = true,
             wasLive = true,

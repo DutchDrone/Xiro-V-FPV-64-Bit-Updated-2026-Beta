@@ -601,6 +601,7 @@ fun FpvScreen(
         capturePill = FpvHudFormat.capturePill(commandState.captureEndpoints, settings.flightControllerIp),
         captureBytesSent = commandState.captureBytesSent,
         udp6800 = commandState.udp6800,
+        gpsFixSafe = commandState.gpsFixSafe,
         privacyMaskGps = privacyMaskGps,
         gpsRedactedExport = gpsRedactedExport,
         crosshair = crosshair,

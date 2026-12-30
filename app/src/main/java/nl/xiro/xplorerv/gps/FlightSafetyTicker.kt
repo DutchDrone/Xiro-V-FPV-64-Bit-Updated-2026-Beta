@@ -4,7 +4,6 @@ import nl.xiro.xplorerv.XiroApp
 import nl.xiro.xplorerv.data.AppSettings
 import nl.xiro.xplorerv.data.UiLanguage
 import nl.xiro.xplorerv.telemetry.BatteryThresholds
-import nl.xiro.xplorerv.telemetry.GpsFixSafety
 import nl.xiro.xplorerv.telemetry.XiroTelemetryDecoder
 import nl.xiro.xplorerv.ui.fpv.FpvHudFormat
 import nl.xiro.xplorerv.ui.fpv.FpvUiState
@@ -45,7 +44,7 @@ class FlightSafetyTicker(private val app: XiroApp) {
                 frame.latitude.isFinite() &&
                 frame.longitude.isFinite() &&
                 XiroTelemetryDecoder.saneAircraft(frame.latitude, frame.longitude)
-            val gpsSafe = GpsFixSafety.instantOk(live)
+            val gpsSafe = app.gpsFixSafety.evaluate(live, nowMs)
             val batteryFresh = frame?.candidateBatteryPct != null
             val batteryPct = frame?.candidateBatteryPct
             val playerLive = playerState == FpvHudFormat.PLAYER_LIVE || playerState == "Live"
@@ -122,6 +121,7 @@ class FlightSafetyTicker(private val app: XiroApp) {
     fun finishSession(nowMs: Long = nl.xiro.xplorerv.time.Clocks.elapsedRealtime()) {
         runCatching {
             session.finishIfNeeded(nowMs)?.let { app.flightLog.append(it) }
+            app.gpsFixSafety.reset()
         }
     }
 }

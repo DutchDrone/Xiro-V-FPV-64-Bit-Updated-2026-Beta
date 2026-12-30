@@ -39,6 +39,7 @@ class XiroApp : Application() {
         private set
     lateinit var flightSafety: nl.xiro.xplorerv.gps.FlightSafetyTicker
         private set
+    val gpsFixSafety = nl.xiro.xplorerv.telemetry.GpsFixSafetyTracker()
     val timeSyncGate = nl.xiro.xplorerv.net.AutoTimeSyncGate()
     val sdDownloadActive = java.util.concurrent.atomic.AtomicBoolean(false)
     val cameraHttpGate = nl.xiro.xplorerv.net.CameraHttpGate()

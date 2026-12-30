@@ -133,7 +133,9 @@ Battery thresholds live in `BatteryThresholds`:
 
 `VoiceAlertMachine`, `BatteryAlertMachine`, `HudAlertEvaluator`, and the `FlightSafetyTicker` peak label read those constants. Voice still has its own 18 s category cooldown, with a higher-severity crossing allowed to bypass it.
 
-TTS configuration is applied in `FlightVoiceAlerts.ensureEngineLocked()` before `AndroidVoiceTtsEngine.initialize()` creates the `TextToSpeech` instance. The v1.5.31 fake accepts those setters before init; the Android adapter ignores them while `tts` is still null.
+TTS audio attributes and the progress listener are applied in `FlightVoiceAlerts.onEngineInitLocked()`, after the engine reports ready.
+
+GPS reliability is evaluated once by the process-wide `GpsFixSafetyTracker`. HUD, TelemetryScreen, voice, flight history, and speed read that result. Compose recomposition does not re-evaluate GPS safety.
 
 ## Dead code and unused resources
 

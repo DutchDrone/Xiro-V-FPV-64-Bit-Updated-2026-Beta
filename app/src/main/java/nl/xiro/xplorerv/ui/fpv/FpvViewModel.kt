@@ -59,6 +59,7 @@ data class FpvUiState(
     val captureEndpoints: List<EndpointStats> = emptyList(),
     val captureBytesSent: Int = 0,
     val udp6800: Udp6800LiveSnapshot = Udp6800LiveSnapshot(),
+    val gpsFixSafe: Boolean = false,
     val supportedCommands: Set<Int>? = null,
     val lastXmlError: String? = null,
     val streamRefreshTick: Int = 0,
@@ -662,11 +663,13 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun publishCapture(listening: Boolean) {
+        val udp = app.udp6800Listener.snapshot()
         _state.value = _state.value.copy(
             captureListening = listening,
             captureEndpoints = app.telemetryListener.snapshot(),
             captureBytesSent = app.telemetryListener.applicationBytesSent.get(),
-            udp6800 = app.udp6800Listener.snapshot(),
+            udp6800 = udp,
+            gpsFixSafe = app.gpsFixSafety.evaluate(udp),
         )
     }
 

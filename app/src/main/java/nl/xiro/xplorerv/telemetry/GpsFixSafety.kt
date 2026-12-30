@@ -107,6 +107,9 @@ class GpsFixSafetyTracker {
     }
 
     @Synchronized
+    fun lastSafe(): Boolean = lastSafe
+
+    @Synchronized
     fun reset() {
         samples.clear()
         lastKey = null

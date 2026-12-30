@@ -121,6 +121,8 @@ class FlightSafetyTicker(private val app: XiroApp) {
     fun finishSession(nowMs: Long = nl.xiro.xplorerv.time.Clocks.elapsedRealtime()) {
         runCatching {
             session.finishIfNeeded(nowMs)?.let { app.flightLog.append(it) }
+            app.batteryAlerts.resetSession()
+            app.voiceAlerts.resetSession()
         }
     }
 }

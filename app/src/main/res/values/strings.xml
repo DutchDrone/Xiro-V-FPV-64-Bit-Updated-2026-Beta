@@ -604,6 +604,9 @@
     <string name="advanced_voice_volume">Alert volume</string>
     <string name="advanced_voice_rate">Speech rate</string>
     <string name="advanced_voice_test">Test</string>
+    <string name="advanced_voice_load">Load voices</string>
+    <string name="advanced_voice_ready">Voice ready: %1$s, %2$d voices</string>
+    <string name="advanced_voice_unavailable">Voice unavailable: %1$s</string>
     <string name="advanced_flight_log">Flight log</string>
     <string name="advanced_flight_log_empty">No flights logged yet.</string>
     <string name="advanced_last_position">Last known position</string>

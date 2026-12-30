@@ -1,8 +1,19 @@
 # XIRO V Companion: Changelog (fixed issues since v1.5.25)
 
-Covers v1.5.26 → v1.5.30. Every fix has a dedicated regression test. Safety rules did not change in any release: SD format only via `cmd=3010&par=1`, `cmd=3003`/`3004` never sent, 0 application bytes to flight-controller ports (6660/6662/6666/6800/7088), no firmware upload, GPS and Home masked by default.
+Covers v1.5.26 → v1.5.31. Every fix has a dedicated regression test. Safety rules did not change in any release: SD format only via `cmd=3010&par=1`, `cmd=3003`/`3004` never sent, 0 application bytes to flight-controller ports (6660/6662/6666/6800/7088), no firmware upload, GPS and Home masked by default.
 
 ---
+
+## v1.5.31
+
+Voice-alert (TTS) fix only. Streaming, transport, and other features are unchanged.
+
+- #31-1 One TTS engine is owned by `FlightVoiceAlerts`. Engine access is confined to the main thread, with Idle / Initializing / Ready / Failed state.
+- #31-2 Advanced Test and Load voices no longer start two engines at once. Test waits for init (5 s) and then speaks. Load waits for init (5 s) before reading voices.
+- #31-3 A failed init is no longer sticky for the whole session. The next request retries, at most once per 10 s.
+- #31-4 Audio focus requested for ducking is abandoned in the utterance `onDone` / `onError` callbacks.
+- #31-5 Speech uses `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE`. A missing nl/en language falls back to the default locale or the engine default voice instead of staying silent.
+- #31-6 After Test or Load, Advanced shows a short NL/EN status line. The unified Copy/Share export includes a `voice:` diagnostics line.
 
 ## v1.5.30 (versionCode 36): clean stream
 

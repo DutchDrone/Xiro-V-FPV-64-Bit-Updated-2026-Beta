@@ -63,7 +63,10 @@ class SettingsRepository(private val context: Context) {
         val hitBoxFps = stringPreferencesKey("hitbox_fps")
         val hitBoxPersonAlert = booleanPreferencesKey("hitbox_person_alert")
         val hitBoxTapHighlight = booleanPreferencesKey("hitbox_tap_highlight")
+        val hitBoxSteerArrow = booleanPreferencesKey("hitbox_steer_arrow")
         val hitBoxModel = stringPreferencesKey("hitbox_model")
+        val streamAlertBeep = booleanPreferencesKey("stream_alert_beep")
+        val streamAlertVibrate = booleanPreferencesKey("stream_alert_vibrate")
         val appMode = stringPreferencesKey("app_mode")
         val hasChosenAppMode = booleanPreferencesKey("has_chosen_app_mode")
         val provenRtspTransport = stringPreferencesKey("proven_rtsp_transport")
@@ -128,7 +131,10 @@ class SettingsRepository(private val context: Context) {
                 hitBoxFps = prefs[Keys.hitBoxFps] ?: "normal",
                 hitBoxPersonAlert = prefs[Keys.hitBoxPersonAlert] ?: false,
                 hitBoxTapHighlight = prefs[Keys.hitBoxTapHighlight] ?: true,
+                hitBoxSteerArrow = prefs[Keys.hitBoxSteerArrow] ?: true,
                 hitBoxModel = prefs[Keys.hitBoxModel] ?: "lite0",
+                streamAlertBeepEnabled = prefs[Keys.streamAlertBeep] ?: true,
+                streamAlertVibrateEnabled = prefs[Keys.streamAlertVibrate] ?: true,
                 appMode = AppMode.fromStorage(prefs[Keys.appMode]),
                 hasChosenAppMode = prefs[Keys.hasChosenAppMode] ?: false,
                 photoAutoModeSwitch = prefs[Keys.photoAutoModeSwitch] ?: false,
@@ -191,7 +197,10 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.hitBoxFps] = clean.hitBoxFps
             prefs[Keys.hitBoxPersonAlert] = clean.hitBoxPersonAlert
             prefs[Keys.hitBoxTapHighlight] = clean.hitBoxTapHighlight
+            prefs[Keys.hitBoxSteerArrow] = clean.hitBoxSteerArrow
             prefs[Keys.hitBoxModel] = clean.hitBoxModel
+            prefs[Keys.streamAlertBeep] = clean.streamAlertBeepEnabled
+            prefs[Keys.streamAlertVibrate] = clean.streamAlertVibrateEnabled
             prefs[Keys.appMode] = clean.appMode.storageValue
             prefs[Keys.hasChosenAppMode] = clean.hasChosenAppMode
             prefs[Keys.photoAutoModeSwitch] = clean.photoAutoModeSwitch
@@ -300,7 +309,10 @@ class SettingsRepository(private val context: Context) {
                 hitBoxFps = "normal",
                 hitBoxPersonAlert = false,
                 hitBoxTapHighlight = true,
+                hitBoxSteerArrow = true,
                 hitBoxModel = "lite0",
+                streamAlertBeepEnabled = true,
+                streamAlertVibrateEnabled = true,
                 appMode = current?.appMode ?: AppMode.SIMPLE,
                 hasChosenAppMode = current?.hasChosenAppMode ?: false,
             ),

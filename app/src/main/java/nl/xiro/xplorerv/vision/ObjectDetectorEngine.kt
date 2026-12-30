@@ -77,7 +77,7 @@ class ObjectDetectorEngine private constructor(
                             .setModelAssetPath(modelAsset)
                             .build(),
                     )
-                    .setScoreThreshold(scoreThreshold.coerceIn(0.35f, 0.80f))
+                    .setScoreThreshold(scoreThreshold.coerceIn(0.25f, 0.80f))
                     .setMaxResults(maxResults.coerceIn(3, 10))
                     .setRunningMode(RunningMode.IMAGE)
                     .build()

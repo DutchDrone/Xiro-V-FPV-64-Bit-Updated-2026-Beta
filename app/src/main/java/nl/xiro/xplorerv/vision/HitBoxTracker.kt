@@ -1,7 +1,8 @@
 package nl.xiro.xplorerv.vision
 
 /**
- * Lightweight class-aware tracker: IoU match, EMA smooth, one-frame grace hold.
+ * Lightweight class-aware tracker: greedy IoU match, EMA smooth, 600 ms hold,
+ * score hysteresis, and stable track ids.
  */
 class HitBoxTracker(
     private val matchIou: Float = MATCH_IOU,
@@ -9,47 +10,85 @@ class HitBoxTracker(
     private val graceMs: Long = GRACE_MS,
 ) {
     private data class Track(
+        val id: Int,
         val box: DetectionBox,
         val lastSeenMs: Long,
-        val missed: Int,
+        val hits: Int,
     )
 
     private val tracks = mutableListOf<Track>()
+    private var nextId = 1
 
     fun reset() {
         tracks.clear()
+        nextId = 1
     }
 
-    fun update(detections: List<DetectionBox>, nowMs: Long): List<DetectionBox> {
+    fun update(
+        detections: List<DetectionBox>,
+        nowMs: Long,
+        scoreThreshold: Float = 0f,
+    ): List<DetectionBox> {
         val unmatched = detections.toMutableList()
+        val assigned = BooleanArray(tracks.size)
         val next = mutableListOf<Track>()
-        tracks.forEach { track ->
-            val matchIndex = unmatched.indices
-                .filter { HitBoxNms.sameLabel(track.box, unmatched[it]) }
-                .maxByOrNull { HitBoxNms.iou(track.box, unmatched[it]) }
-            val match = matchIndex?.let { unmatched[it] }
-            val iou = if (match != null) HitBoxNms.iou(track.box, match) else 0f
-            if (match != null && iou >= matchIou) {
-                unmatched.removeAt(matchIndex)
+        val pairs = mutableListOf<Triple<Int, Int, Float>>()
+        tracks.forEachIndexed { trackIndex, track ->
+            unmatched.forEachIndexed { detIndex, detection ->
+                if (!HitBoxNms.sameLabel(track.box, detection)) return@forEachIndexed
+                if (!accepts(detection.score, track.hits, scoreThreshold)) return@forEachIndexed
+                val iou = HitBoxNms.iou(track.box, detection)
+                if (iou >= matchIou) pairs += Triple(trackIndex, detIndex, iou)
+            }
+        }
+        val usedDet = BooleanArray(unmatched.size)
+        pairs.sortedByDescending { it.third }.forEach { (trackIndex, detIndex, _) ->
+            if (assigned[trackIndex] || usedDet[detIndex]) return@forEach
+            assigned[trackIndex] = true
+            usedDet[detIndex] = true
+            val track = tracks[trackIndex]
+            val match = unmatched[detIndex]
+            next += Track(
+                id = track.id,
+                box = smooth(track.box, match).copy(trackId = track.id),
+                lastSeenMs = nowMs,
+                hits = track.hits + 1,
+            )
+        }
+        tracks.forEachIndexed { trackIndex, track ->
+            if (assigned[trackIndex]) return@forEachIndexed
+            if (nowMs - track.lastSeenMs <= graceMs) {
                 next += Track(
-                    box = smooth(track.box, match),
-                    lastSeenMs = nowMs,
-                    missed = 0,
-                )
-            } else if (track.missed < 1 && nowMs - track.lastSeenMs <= graceMs) {
-                next += Track(
-                    box = track.box.copy(alpha = HOLD_ALPHA, held = true),
+                    id = track.id,
+                    box = track.box.copy(alpha = HOLD_ALPHA, held = true, trackId = track.id),
                     lastSeenMs = track.lastSeenMs,
-                    missed = track.missed + 1,
+                    hits = track.hits,
                 )
             }
         }
-        unmatched.forEach { fresh ->
-            next += Track(box = fresh.copy(alpha = 1f, held = false), lastSeenMs = nowMs, missed = 0)
+        unmatched.forEachIndexed { detIndex, fresh ->
+            if (usedDet[detIndex]) return@forEachIndexed
+            if (fresh.score + 1e-4f < scoreThreshold) return@forEachIndexed
+            val id = nextId++
+            next += Track(
+                id = id,
+                box = fresh.copy(alpha = 1f, held = false, trackId = id),
+                lastSeenMs = nowMs,
+                hits = 1,
+            )
         }
         tracks.clear()
         tracks += next
         return tracks.map { it.box }
+    }
+
+    private fun accepts(score: Float, hits: Int, threshold: Float): Boolean {
+        if (threshold <= 0f) return true
+        if (hits >= ESTABLISHED_HITS) {
+            val floor = (threshold - HYSTERESIS).coerceAtLeast(MIN_HYSTERESIS)
+            return score + 1e-4f >= floor
+        }
+        return score + 1e-4f >= threshold
     }
 
     private fun smooth(previous: DetectionBox, incoming: DetectionBox): DetectionBox {
@@ -68,8 +107,11 @@ class HitBoxTracker(
 
     companion object {
         const val MATCH_IOU = 0.30f
-        const val EMA_ALPHA = 0.65f
-        const val GRACE_MS = 400L
+        const val EMA_ALPHA = 0.50f
+        const val GRACE_MS = 600L
         const val HOLD_ALPHA = 0.55f
+        const val ESTABLISHED_HITS = 2
+        const val HYSTERESIS = 0.15f
+        const val MIN_HYSTERESIS = 0.25f
     }
 }

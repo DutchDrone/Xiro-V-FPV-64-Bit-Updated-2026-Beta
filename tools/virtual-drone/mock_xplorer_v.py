@@ -197,6 +197,7 @@ def reset_faults():
             "etag": '"mov-v1"',
             "last_modified": "Fri, 25 Dec 2026 08:00:00 GMT",
             "rtsp_udp": "normal",
+            "rtsp_rtp": "normal",
             "udp6800": "normal",
             "battery_pct": 44,
         })
@@ -408,6 +409,7 @@ FAULT = {
     "etag": '"mov-v1"',
     "last_modified": "Fri, 25 Dec 2026 08:00:00 GMT",
     "rtsp_udp": "normal",
+    "rtsp_rtp": "normal",
     "udp6800": "normal",
     "battery_pct": 44,
 }
@@ -482,6 +484,8 @@ class CameraHandler(BaseHTTPRequestHandler):
                     FAULT["etag"] = qs["etag"][0]
                 if "rtsp_udp" in qs:
                     FAULT["rtsp_udp"] = qs["rtsp_udp"][0]
+                if "rtsp_rtp" in qs:
+                    FAULT["rtsp_rtp"] = qs["rtsp_rtp"][0]
                 if "udp6800" in qs:
                     FAULT["udp6800"] = qs["udp6800"][0]
                 if "battery_pct" in qs:
@@ -1027,6 +1031,12 @@ class RtspServer:
             seq = 0
             ts = 0
             while not stop.is_set() and not self.stop.is_set():
+                mode = fault_snapshot().get("rtsp_rtp", "normal")
+                if mode == "drop":
+                    break
+                if mode == "freeze":
+                    time.sleep(0.04)
+                    continue
                 packet = self._rtp_packet(seq, ts)
                 frame = b"$" + bytes([0]) + struct.pack("!H", len(packet)) + packet
                 try:

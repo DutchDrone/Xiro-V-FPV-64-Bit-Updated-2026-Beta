@@ -33,15 +33,18 @@ class HitBoxTrackerTest {
     }
 
     @Test
-    fun oneMissedFrameHoldsThenExpiresCleanly() {
+    fun missedFramesHoldUntilGraceThenExpire() {
         val tracker = HitBoxTracker()
         val person = box("person", 0.91f, 0.10f, 0.10f, 0.30f, 0.40f)
-        tracker.update(listOf(person), 1_000L)
+        val first = tracker.update(listOf(person), 1_000L).single()
         val held = tracker.update(emptyList(), 1_200L)
         assertEquals(1, held.size)
         assertTrue(held.single().held)
+        assertEquals(first.trackId, held.single().trackId)
         assertEquals(HitBoxTracker.HOLD_ALPHA, held.single().alpha, 0.0001f)
-        val expired = tracker.update(emptyList(), 1_400L)
+        val stillHeld = tracker.update(emptyList(), 1_000L + HitBoxTracker.GRACE_MS)
+        assertEquals(1, stillHeld.size)
+        val expired = tracker.update(emptyList(), 1_000L + HitBoxTracker.GRACE_MS + 1)
         assertTrue(expired.isEmpty())
     }
 

@@ -176,7 +176,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             override fun pausePolls() { app.cameraHttpGate.pausePolls() }
             override fun resumePolls() { app.cameraHttpGate.resumePolls() }
             override suspend fun stopRtsp() {
-                withContext(Dispatchers.Main) { app.rtspSession.stopRelease() }
+                withContext(Dispatchers.Main) { app.rtspSession.stopRelease(intentional = true) }
             }
             override suspend fun waitUntilConfirmed(timeoutMs: Long): Boolean {
                 return nl.xiro.xplorerv.net.DroneConfirmWait.waitUntilAllowed(app.networkManager, timeoutMs)
@@ -238,7 +238,7 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
                 override fun pausePolls() { app.cameraHttpGate.pausePolls() }
                 override fun resumePolls() { app.cameraHttpGate.resumePolls() }
                 override suspend fun stopRtsp() {
-                    withContext(Dispatchers.Main) { app.rtspSession.stopRelease() }
+                    withContext(Dispatchers.Main) { app.rtspSession.stopRelease(intentional = true) }
                 }
                 override suspend fun waitUntilConfirmed(timeoutMs: Long): Boolean {
                     return nl.xiro.xplorerv.net.DroneConfirmWait.waitUntilAllowed(app.networkManager, timeoutMs)

@@ -806,6 +806,114 @@ for i in range(8):
 check("RTSP reconnect storm completed 8/8", storm_ok == 8, storm_ok)
 
 try:
+    reset_fault()
+    s = socket.create_connection(("127.0.0.1", 18554), 3)
+    rtsp_req(s, "OPTIONS", cseq=1)
+    rtsp_req(s, "DESCRIBE", "Accept: application/sdp\r\n", cseq=2)
+    rtsp_req(s, "SETUP", "Transport: RTP/AVP/TCP;unicast;interleaved=0-1\r\n", cseq=3)
+    rtsp_req(s, "PLAY", "Session: 1\r\n", cseq=4)
+    s.settimeout(0.2)
+    leftover = getattr(rtsp_req, "leftover", b"")
+    last_rtp = time.time()
+    first = False
+    deadline = time.time() + 1.0
+    while time.time() < deadline:
+        try:
+            chunk = s.recv(4096)
+        except socket.timeout:
+            chunk = b""
+        leftover += chunk
+        if b"$" in leftover:
+            first = True
+            last_rtp = time.time()
+            leftover = leftover[-8:]
+    check("virtual RTSP live before freeze", first, "first=%s" % first)
+    fault(rtsp_rtp="freeze")
+    freeze_started = time.time()
+    saw_short_gap = False
+    saw_long_gap = False
+    while time.time() - freeze_started < 2.7:
+        try:
+            chunk = s.recv(4096)
+        except socket.timeout:
+            chunk = b""
+        if b"$" in chunk:
+            last_rtp = time.time()
+        gap_ms = int((time.time() - last_rtp) * 1000)
+        if 800 <= gap_ms < 1000 and not saw_short_gap:
+            check("virtual 0.8s freeze stays without RTP", True, "gap=%s" % gap_ms)
+            saw_short_gap = True
+        if gap_ms >= 2000:
+            saw_long_gap = True
+        time.sleep(0.05)
+    if not saw_short_gap:
+        check("virtual 0.8s freeze stays without RTP", False, "gap never reached 800 ms")
+    check("virtual freeze holds RTP gap past 2s", saw_long_gap, "long_gap=%s" % saw_long_gap)
+    fault(rtsp_rtp="normal")
+    recover_deadline = time.time() + 1.2
+    recovered = False
+    while time.time() < recover_deadline:
+        try:
+            chunk = s.recv(4096)
+        except socket.timeout:
+            chunk = b""
+        if b"$" in chunk:
+            last_rtp = time.time()
+            recovered = True
+            break
+    check("virtual RTP resumes after freeze", recovered, "recovered=%s" % recovered)
+    fault(rtsp_rtp="drop")
+    drop_started = time.time()
+    dropped = False
+    while time.time() - drop_started < 1.0:
+        try:
+            chunk = s.recv(4096)
+        except socket.timeout:
+            chunk = b""
+        if not chunk:
+            dropped = True
+        time.sleep(0.05)
+    check("virtual RTSP drop stops RTP", dropped, "drop observed=%s" % dropped)
+    s.close()
+except Exception as e:
+    check("virtual RTSP freeze then drop alert scenario", False, e)
+finally:
+    reset_fault()
+
+try:
+    repo = os.path.abspath(os.path.join(root, "..", ".."))
+    proc = subprocess.run(
+        ["./gradlew", ":app:testDebugUnitTest", "--offline", "--tests", "nl.xiro.xplorerv.v1532.V1532StreamAlertSequenceTest"],
+        cwd=repo,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        timeout=300,
+    )
+    detail = (proc.stdout or "")[-400:]
+    check("JVM stream alert sequence tests", proc.returncode == 0, detail.replace("\n", " ")[:240])
+except Exception as e:
+    check("JVM stream alert sequence tests", False, e)
+
+try:
+    repo = os.path.abspath(os.path.join(root, "..", ".."))
+    machine = open(os.path.join(repo, "app", "src", "main", "java", "nl", "xiro", "xplorerv", "telemetry", "StreamAlertMachine.kt"), encoding="utf-8").read()
+    vm = open(os.path.join(repo, "app", "src", "main", "java", "nl", "xiro", "xplorerv", "ui", "fpv", "FpvViewModel.kt"), encoding="utf-8").read()
+    observe = vm.split("private fun observeStreamAlerts()", 1)[-1].split("fun syncRtsp", 1)[0]
+    observer = open(os.path.join(repo, "app", "src", "main", "java", "nl", "xiro", "xplorerv", "telemetry", "StreamAlertObserver.kt"), encoding="utf-8").read()
+    holder = open(os.path.join(repo, "app", "src", "main", "java", "nl", "xiro", "xplorerv", "net", "RtspSessionHolder.kt"), encoding="utf-8").read()
+    check(
+        "stream alerts observe without seek or restart",
+        "seekTo" not in machine and "recoverFrozen" not in machine and "seekTo" not in observe and "recoverFrozen" not in observe and "restartAfterError" not in observe
+        and "StreamAlertObserver.observe" in observe and "lastRenderedFrameAt()" in observe and "delay(200)" in vm
+        and "intentionalStop" in holder and "fun lastRenderedFrameAt()" in holder
+        and "intentionalStop" in observer,
+        "observe-only",
+    )
+except Exception as e:
+    check("stream alerts observe without seek or restart", False, e)
+
+try:
     repo = os.path.abspath(os.path.join(root, "..", ".."))
     health = open(os.path.join(repo, "app", "src", "main", "java", "nl", "xiro", "xplorerv", "telemetry", "LinkHealth.kt"), encoding="utf-8").read()
     watch = open(os.path.join(repo, "app", "src", "main", "java", "nl", "xiro", "xplorerv", "ui", "fpv", "FpvViewModel.kt"), encoding="utf-8").read()

@@ -137,11 +137,11 @@ object CrashLogStore {
     }
 
     private fun currentVersionName(): String {
-        return runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_NAME }.getOrDefault("1.5.31")
+        return runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_NAME }.getOrDefault("1.5.32")
     }
 
     private fun currentVersionCode(): Int {
-        return runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_CODE }.getOrDefault(37)
+        return runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_CODE }.getOrDefault(38)
     }
 
     private fun writeAtomically(target: File, body: String) {

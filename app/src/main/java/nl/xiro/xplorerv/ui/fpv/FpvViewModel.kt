@@ -77,6 +77,8 @@ data class FpvUiState(
     val flyTabVisible: Boolean = true,
     val activityStarted: Boolean = true,
     val hitBoxPaused: Boolean = false,
+    val streamBannerLevel: String = "NONE",
+    val streamBannerText: String? = null,
 )
 
 @OptIn(UnstableApi::class)
@@ -94,6 +96,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
     @Volatile private var quietUntilMs = 0L
     @Volatile private var rtspHeldForDownload = false
     private var rtspWatchStarted = false
+    private val streamAlerts = nl.xiro.xplorerv.telemetry.StreamAlertMachine()
     private var flyWifiHeld = false
     @Volatile private var cachedSettings: AppSettings? = null
     @Volatile private var lastNetworkEpoch = -1L
@@ -894,7 +897,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
                 startUdp6800()
             }
         } else {
-            runCatching { app.rtspSession.stopRelease() }
+            runCatching { app.rtspSession.stopRelease(intentional = true) }
             stopUdp6800()
             releaseFlyWifiLock("onStop")
         }
@@ -931,6 +934,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
     fun startRtspWatch() {
         if (rtspWatchStarted) return
         rtspWatchStarted = true
+        startStreamAlertWatch()
         viewModelScope.launch {
             while (isActive) {
                 delay(500)
@@ -1002,6 +1006,52 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun startStreamAlertWatch() {
+        viewModelScope.launch {
+            while (isActive) {
+                delay(200)
+                try {
+                    observeStreamAlerts()
+                } catch (t: Throwable) {
+                    nl.xiro.xplorerv.telemetry.LinkEventLog.record(
+                        "rtsp",
+                        "info",
+                        "stream alert observe ${t.javaClass.simpleName}: ${t.message ?: "—"}",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun observeStreamAlerts() {
+        val settings = cachedSettings ?: AppSettings.defaults()
+        val ui = app.rtspSession.ui.value
+        val now = Clocks.elapsedRealtime()
+        val output = nl.xiro.xplorerv.telemetry.StreamAlertObserver.observe(
+            machine = streamAlerts,
+            ui = ui,
+            nowMs = now,
+            settings = settings,
+            heartbeatOk = _state.value.heartbeatOk,
+            dutch = nl.xiro.xplorerv.data.UiLanguage.dutch,
+            lastRenderedFrameAtMs = app.rtspSession.lastRenderedFrameAt(),
+        )
+        if (_state.value.streamBannerLevel != output.banner.name ||
+            _state.value.streamBannerText != output.bannerText
+        ) {
+            _state.value = _state.value.copy(
+                streamBannerLevel = output.banner.name,
+                streamBannerText = output.bannerText,
+            )
+        }
+        if (output.beep || output.vibrate) {
+            app.streamAlertPlayer.play(output.beep, output.vibrate, settings.voiceVolumePct)
+        }
+        output.voicePhrase?.let { phrase ->
+            app.voiceAlerts.speakPhrase(settings, phrase)
+        }
+    }
+
     fun syncRtsp(settings: AppSettings? = null) {
         applyRtspPolicy(settings ?: cachedSettings ?: AppSettings.defaults())
     }
@@ -1037,7 +1087,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
             }
         } else if (!_state.value.isRecordTransitioning && !streamBusy.get()) {
             if (!_state.value.activityStarted || rtspHeldForDownload || app.sdDownloadActive.get()) {
-                runCatching { app.rtspSession.stopRelease() }
+                runCatching { app.rtspSession.stopRelease(intentional = true) }
             }
         }
     }
@@ -1230,7 +1280,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             override suspend fun stopRtsp() {
-                withContext(Dispatchers.Main) { app.rtspSession.stopRelease() }
+                withContext(Dispatchers.Main) { app.rtspSession.stopRelease(intentional = true) }
             }
 
             override suspend fun waitUntilConfirmed(timeoutMs: Long): Boolean {

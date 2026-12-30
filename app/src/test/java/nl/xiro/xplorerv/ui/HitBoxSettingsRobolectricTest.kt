@@ -62,9 +62,13 @@ class HitBoxSettingsRobolectricTest {
         composeRule.scrollHitBoxSettingsTo("hitbox-confidence-65")
         composeRule.onNodeWithTag("hitbox-confidence-65").performClick()
         waitForTagText("hitbox-confidence-value", "65%")
-        composeRule.scrollHitBoxSettingsTo("hitbox-category-people")
-        composeRule.onNodeWithTag("hitbox-category-people").performClick()
-        waitForTagText("hitbox-category-value", "Personen")
+        waitForTagText("hitbox-category-value", "Alles")
+        listOf("vehicles", "air", "animals", "street", "sport", "belongings", "other").forEachIndexed { index, group ->
+            composeRule.scrollHitBoxSettingsTo("hitbox-category-$group")
+            composeRule.onNodeWithTag("hitbox-category-$group").performClick()
+            val expected = if (index == 6) "Personen" else "${7 - index} categorieën"
+            waitForTagText("hitbox-category-value", expected)
+        }
         composeRule.scrollHitBoxSettingsTo("hitbox-model")
         composeRule.onNodeWithTag("hitbox-model-lite2").performClick()
         composeRule.waitUntil(8_000) {

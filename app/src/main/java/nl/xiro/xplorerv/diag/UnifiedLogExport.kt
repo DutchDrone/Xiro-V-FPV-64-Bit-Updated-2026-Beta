@@ -83,8 +83,8 @@ object UnifiedLogExport {
         val cmd2014 = get(app, settings, NovatekCommands.LIVE_BITRATE, timeout)
         val cmd3017 = get(app, settings, NovatekCommands.DISK_FREE, timeout)
         val parsed2014 = NovatekXmlParser.parse(cmd2014.body)
-        val versionName = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_NAME }.getOrDefault("1.5.31")
-        val versionCode = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_CODE }.getOrDefault(37)
+        val versionName = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_NAME }.getOrDefault("1.5.32")
+        val versionCode = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_CODE }.getOrDefault(38)
         val linkEvents = LinkEventLog.render(dutch = false)
         val live2014 = BitrateReadback.kbPerSec(parsed2014, 2014)
         if (!live2014.isNullOrBlank()) {

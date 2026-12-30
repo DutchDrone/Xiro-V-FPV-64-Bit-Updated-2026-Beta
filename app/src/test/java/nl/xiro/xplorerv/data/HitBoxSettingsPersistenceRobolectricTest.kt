@@ -44,7 +44,10 @@ class HitBoxSettingsPersistenceRobolectricTest {
         assertEquals("name", loaded.hitBoxLabelMode)
         assertTrue(loaded.hitBoxCenterDot)
         assertEquals(65, loaded.hitBoxConfidencePct)
-        assertEquals("vehicles", loaded.hitBoxCategory)
+        assertEquals("vehicles,air", loaded.hitBoxCategory)
+        assertTrue(loaded.hitBoxSteerArrow)
+        assertTrue(loaded.streamAlertBeepEnabled)
+        assertTrue(loaded.streamAlertVibrateEnabled)
         assertEquals(3, loaded.hitBoxMaxBoxes)
         assertEquals("smooth", loaded.hitBoxFps)
         assertTrue(loaded.hitBoxPersonAlert)
@@ -65,6 +68,9 @@ class HitBoxSettingsPersistenceRobolectricTest {
         assertEquals("normal", restored.hitBoxFps)
         assertFalse(restored.hitBoxPersonAlert)
         assertTrue(restored.hitBoxTapHighlight)
+        assertTrue(restored.hitBoxSteerArrow)
         assertEquals("lite0", restored.hitBoxModel)
+        assertTrue(restored.streamAlertBeepEnabled)
+        assertTrue(restored.streamAlertVibrateEnabled)
     }
 }

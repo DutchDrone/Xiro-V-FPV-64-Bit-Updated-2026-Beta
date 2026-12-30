@@ -164,14 +164,25 @@ fun HitBoxSettingsScreen(
             )
         }
         item(key = "category") {
+            CategoryChipRow(
+                settings = settings,
+                dutch = dutch,
+                onToggle = { group ->
+                    appViewModel.updateSettings {
+                        it.copy(hitBoxCategory = nl.xiro.xplorerv.vision.HitBoxCategories.toggle(it.hitBoxCategory, group))
+                    }
+                },
+            )
+        }
+        item(key = "steer") {
             OptionChipRow(
-                label = stringResource(R.string.hitbox_category),
-                value = HitBoxSettings.categoryName(settings.hitBoxCategory, dutch),
-                options = HitBoxSettings.CATEGORIES.map { it to HitBoxSettings.categoryName(it, dutch) },
-                selectedId = settings.hitBoxCategory,
-                tag = "hitbox-category",
-                info = SettingInfos.hitBoxCategory(dutch),
-                onSelect = { id -> appViewModel.updateSettings { it.copy(hitBoxCategory = id) } },
+                label = stringResource(R.string.hitbox_steer_arrow),
+                value = SettingValueFormat.onOff(settings.hitBoxSteerArrow, dutch),
+                options = listOf("on" to on, "off" to off),
+                selectedId = if (settings.hitBoxSteerArrow) "on" else "off",
+                tag = "hitbox-steer-arrow",
+                info = SettingInfos.hitBoxSteerArrow(dutch),
+                onSelect = { id -> appViewModel.updateSettings { it.copy(hitBoxSteerArrow = id == "on") } },
             )
         }
         item(key = "max") {
@@ -286,6 +297,54 @@ fun HitBoxPreviewCard(settings: AppSettings) {
                 .padding(start = 12.dp, bottom = 8.dp)
                 .testTag("hitbox-preview-runtime"),
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryChipRow(
+    settings: AppSettings,
+    dutch: Boolean,
+    onToggle: (String) -> Unit,
+) {
+    val selected = nl.xiro.xplorerv.vision.HitBoxCategories.parse(settings.hitBoxCategory)
+    val info = SettingInfos.hitBoxCategory(dutch)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .testTag("hitbox-category"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.hitbox_category), color = TextPrimary, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            InfoIconButton(info, "hitbox-category")
+            nl.xiro.xplorerv.ui.components.OptionValuePill(
+                nl.xiro.xplorerv.vision.HitBoxCategories.summary(settings.hitBoxCategory, dutch),
+                "hitbox-category-value",
+            )
+        }
+        Text(info.line(), color = TextMuted, fontSize = 12.sp, modifier = Modifier.testTag("hitbox-category-subtitle"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            nl.xiro.xplorerv.vision.HitBoxCategories.GROUPS.forEach { group ->
+                val on = group in selected
+                Text(
+                    nl.xiro.xplorerv.vision.HitBoxCategories.groupName(group, dutch),
+                    color = if (on) Color(0xFF041018) else TextPrimary,
+                    fontSize = 13.sp,
+                    modifier = Modifier
+                        .background(if (on) Cyan else PanelAlt, RoundedCornerShape(16.dp))
+                        .border(1.dp, if (on) Cyan else TextMuted.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                        .clickable { onToggle(group) }
+                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                        .testTag("hitbox-category-$group"),
+                )
+            }
+        }
     }
 }
 

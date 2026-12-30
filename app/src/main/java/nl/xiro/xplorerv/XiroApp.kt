@@ -29,6 +29,8 @@ class XiroApp : Application() {
         private set
     lateinit var batteryAlertPlayer: nl.xiro.xplorerv.telemetry.BatteryAlertPlayer
         private set
+    lateinit var streamAlertPlayer: nl.xiro.xplorerv.telemetry.StreamAlertPlayer
+        private set
     lateinit var voiceAlerts: nl.xiro.xplorerv.voice.FlightVoiceAlerts
         private set
     lateinit var gpsStore: nl.xiro.xplorerv.gps.EncryptedGpsStore
@@ -69,6 +71,7 @@ class XiroApp : Application() {
         udp6800Listener = Udp6800LiveListener(NetworkSocketBinder(networkManager))
         batteryAlerts = nl.xiro.xplorerv.telemetry.BatteryAlertMachine()
         batteryAlertPlayer = nl.xiro.xplorerv.telemetry.BatteryAlertPlayer(this)
+        streamAlertPlayer = nl.xiro.xplorerv.telemetry.StreamAlertPlayer(this)
         voiceAlerts = runCatching { nl.xiro.xplorerv.voice.FlightVoiceAlerts(this) }
             .getOrElse { nl.xiro.xplorerv.voice.FlightVoiceAlerts(this) }
         gpsStore = runCatching { nl.xiro.xplorerv.gps.EncryptedGpsStore.create(this) }

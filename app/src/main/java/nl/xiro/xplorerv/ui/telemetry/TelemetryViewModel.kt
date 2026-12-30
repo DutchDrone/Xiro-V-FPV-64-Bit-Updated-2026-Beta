@@ -40,6 +40,7 @@ data class TelemetryUiState(
     val hintVoltage: String = "",
     val hintBattery: String = "",
     val udp6800: Udp6800LiveSnapshot = Udp6800LiveSnapshot(),
+    val gpsFixSafe: Boolean = false,
     val privacyMaskGps: Boolean = true,
     val gpsRedactedExport: Boolean = true,
 )
@@ -212,6 +213,7 @@ class TelemetryViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun publish(listening: Boolean = listener.isRunning()) {
+        val udp = app.udp6800Listener.snapshot()
         _state.value = _state.value.copy(
             listening = listening,
             udpListening = listening && udpEnabled,
@@ -219,7 +221,8 @@ class TelemetryViewModel(application: Application) : AndroidViewModel(applicatio
             jsonl = listener.jsonlText(),
             bytesSent = listener.applicationBytesSent.get(),
             droneState = ZDDroneState.unconfirmed(),
-            udp6800 = app.udp6800Listener.snapshot(),
+            udp6800 = udp,
+            gpsFixSafe = app.gpsFixSafety.evaluate(udp),
         )
     }
 

@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import nl.xiro.xplorerv.R
 import nl.xiro.xplorerv.data.StatusCopy
-import nl.xiro.xplorerv.telemetry.GpsFixSafetyTracker
 import nl.xiro.xplorerv.ui.components.GpsFixSafetyIcon
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -151,8 +150,7 @@ private fun TelemetryScreenBody(
     val context = LocalContext.current
     var udpOpen by remember { mutableStateOf(false) }
     var rawOpen by remember { mutableStateOf(rawOpenInitially) }
-    val gpsFixTracker = remember { GpsFixSafetyTracker() }
-    val gpsFixSafe = gpsFixTracker.evaluate(state.udp6800)
+    val gpsFixSafe = state.gpsFixSafe
     val yes = stringResource(R.string.yes)
     val no = stringResource(R.string.no)
     val dash = stringResource(R.string.unknown_dash)

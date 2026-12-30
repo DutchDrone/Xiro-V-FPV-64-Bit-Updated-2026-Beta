@@ -75,7 +75,6 @@ import nl.xiro.xplorerv.net.BitrateMath
 import nl.xiro.xplorerv.net.MovieBitratePresets
 import nl.xiro.xplorerv.net.WifiSnapshot
 import nl.xiro.xplorerv.data.UiCopy
-import nl.xiro.xplorerv.telemetry.GpsFixSafetyTracker
 import nl.xiro.xplorerv.telemetry.GpsSpeedCalculator
 import nl.xiro.xplorerv.telemetry.Udp6800LiveSnapshot
 import nl.xiro.xplorerv.telemetry.XiroTelemetryDecoder
@@ -113,6 +112,7 @@ data class FpvHudModel(
     val capturePill: String,
     val captureBytesSent: Int,
     val udp6800: Udp6800LiveSnapshot? = null,
+    val gpsFixSafe: Boolean = false,
     val privacyMaskGps: Boolean = true,
     val gpsRedactedExport: Boolean = true,
     val crosshair: Boolean = false,
@@ -215,14 +215,13 @@ fun BoxScope.FpvHudOverlay(
     if (sheetOpen && !model.simpleMode) {
         BackHandler { sheetOpen = false }
     }
-    val gpsFixTracker = remember { GpsFixSafetyTracker() }
-    val gpsFixSafe = gpsFixTracker.evaluate(model.udp6800)
+    val gpsFixSafe = model.gpsFixSafe
     var gpsWasLocked by remember { mutableStateOf(false) }
     LaunchedEffect(gpsFixSafe) {
         if (gpsFixSafe) gpsWasLocked = true
     }
     val speedCalc = remember { GpsSpeedCalculator() }
-    val speedLabel = speedCalc.update(model.udp6800)
+    val speedLabel = if (gpsFixSafe) speedCalc.update(model.udp6800) else GpsSpeedCalculator.UNKNOWN
     val gpsHasLive = model.udp6800?.let { live ->
         live.listening && !live.stale && live.lastFrame != null
     } == true

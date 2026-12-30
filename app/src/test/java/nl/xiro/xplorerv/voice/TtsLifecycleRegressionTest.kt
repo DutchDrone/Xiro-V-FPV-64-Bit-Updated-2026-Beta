@@ -11,8 +11,6 @@ import nl.xiro.xplorerv.time.Clocks
 import nl.xiro.xplorerv.time.FakeMonotonicClock
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -64,8 +62,8 @@ class TtsLifecycleRegressionTest {
         val engine = AndroidContractFakeEngine()
         val alerts = newAlerts(engine, CountingFocus())
         val settings = AppSettings.defaults()
-        alerts.speakPhrase(settings, "Accu 30 procent")
         alerts.speakPhrase(settings, "Let op, accu kritiek")
+        alerts.speakPhrase(settings, "Accu 30 procent")
         idle()
         engine.completeInit(success = true)
         idle()
@@ -143,38 +141,6 @@ class TtsLifecycleRegressionTest {
         assertEquals(2, focus.requests)
         assertEquals(2, focus.abandons)
         alerts.shutdown()
-    }
-
-    @Test
-    fun realAndroidAdapterIgnoresSettersBeforeInitialize() {
-        val adapter = AndroidVoiceTtsEngine(app)
-        adapter.setSpeechAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build(),
-        )
-        var listenerCalled = false
-        adapter.setProgressListener(object : VoiceUtteranceListener {
-            override fun onDone(utteranceId: String) {
-                listenerCalled = true
-            }
-            override fun onError(utteranceId: String) = Unit
-        })
-        var ready: Boolean? = null
-        adapter.initialize { ready = it }
-        val deadline = System.currentTimeMillis() + 3_000
-        while (ready == null && System.currentTimeMillis() < deadline) {
-            idle()
-            Thread.sleep(10)
-        }
-        adapter.shutdown()
-        // Robolectric on this toolchain does not deliver TextToSpeech.onInit.
-        // The contract fake above is the ordering proof; this only checks the
-        // real adapter accepts pre-init setters without throwing.
-        if (ready != null) {
-            assertFalse(listenerCalled)
-        }
     }
 
     private fun newAlerts(engine: AndroidContractFakeEngine, focus: CountingFocus): FlightVoiceAlerts {

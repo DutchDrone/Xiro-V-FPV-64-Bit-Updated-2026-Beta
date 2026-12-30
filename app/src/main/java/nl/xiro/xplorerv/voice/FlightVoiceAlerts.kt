@@ -2,156 +2,390 @@ package nl.xiro.xplorerv.voice
 
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioFocusRequest
-import android.media.AudioManager
-import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
-import android.speech.tts.Voice
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import nl.xiro.xplorerv.data.AppSettings
+import nl.xiro.xplorerv.time.Clocks
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+enum class VoiceEngineState {
+    Idle,
+    Initializing,
+    Ready,
+    Failed,
+}
 
 /**
- * Lifecycle-safe on-device TTS. Lazy init, never required for Options scrolling.
- * Missing engine or voices fail closed without crashing.
+ * One on-device TTS engine, owned here and used only on the main thread.
+ * Missing engine, voices, or language fail over to the engine default and never crash.
  */
-class FlightVoiceAlerts(context: Context) {
-    private val appContext = context.applicationContext
+class FlightVoiceAlerts internal constructor(
+    context: Context,
+    private val engineFactory: VoiceTtsEngineFactory,
+    private val audioFocus: VoiceAudioFocus,
+    private val clock: () -> Long,
+    private val mainHandler: Handler,
+) {
+    constructor(context: Context) : this(
+        context = context,
+        engineFactory = AndroidVoiceTtsEngineFactory(context.applicationContext),
+        audioFocus = AndroidVoiceAudioFocus(context.applicationContext),
+        clock = { Clocks.elapsedRealtime() },
+        mainHandler = Handler(Looper.getMainLooper()),
+    )
+
     private val machine = VoiceAlertMachine()
-    private var tts: TextToSpeech? = null
-    private var ready = false
-    private var initFailed = false
-    private var pending: String? = null
+    private val waiters = mutableListOf<CompletableDeferred<Boolean>>()
+
+    @Volatile
+    var state: VoiceEngineState = VoiceEngineState.Idle
+        private set
+
+    private var engine: VoiceTtsEngine? = null
+    private var pendingPhrase: String? = null
+    private var pendingSettings: AppSettings? = null
     private var lastSettings: AppSettings? = null
+    private var lastFailedAtMs: Long = 0L
+    private var lastLanguageResult: Int? = null
+    private var languageFallbackUsed = false
+
+    @Volatile
+    private var cachedEnginePackage: String = "—"
+
+    @Volatile
+    private var cachedVoiceCount: Int = 0
+
+    @Volatile
+    private var lastError: String? = null
 
     fun onSample(settings: AppSettings, sample: VoiceAlertSample) {
-        lastSettings = settings
-        if (!settings.voiceAlertsEnabled) return
-        val phrases = machine.onSample(sample)
-        phrases.forEach { speak(settings, it.phrase) }
+        postToVoiceThread {
+            lastSettings = settings
+            if (!settings.voiceAlertsEnabled) return@postToVoiceThread
+            machine.onSample(sample).forEach { speakLocked(settings, it.phrase) }
+        }
     }
 
     fun speakPerson(settings: AppSettings, dutch: Boolean) {
-        lastSettings = settings
-        speak(settings, if (dutch) "Persoon in beeld" else "Person detected")
+        postToVoiceThread {
+            lastSettings = settings
+            speakLocked(settings, if (dutch) "Persoon in beeld" else "Person detected")
+        }
     }
 
     fun test(settings: AppSettings, dutch: Boolean) {
-        lastSettings = settings
-        val phrase = if (dutch) "Spraakmelding test. Verbinding hersteld." else "Voice alert test. Connection restored."
-        speak(settings, phrase)
+        postToVoiceThread {
+            lastSettings = settings
+            speakLocked(settings, testPhrase(dutch))
+        }
     }
 
-    fun availableVoices(dutch: Boolean): List<VoiceCandidate> {
-        return runCatching {
-            ensureEngine()
-            val engine = tts ?: return emptyList()
-            val wanted = VoiceSelector.localeFor(dutch)
-            engine.voices.orEmpty()
-                .filter { voice ->
-                    voice.locale.language.equals(wanted.language, ignoreCase = true) ||
-                        voice.locale.language.equals(Locale.getDefault().language, ignoreCase = true)
-                }
-                .map { it.toCandidate() }
-                .sortedByDescending { VoiceSelector.score(it, wanted) }
-        }.getOrDefault(emptyList())
+    suspend fun testAwait(settings: AppSettings, dutch: Boolean): String {
+        lastSettings = settings
+        val ready = awaitReady()
+        if (ready) {
+            onVoiceThread {
+                speakLocked(settings, testPhrase(dutch))
+            }
+        }
+        return statusMessage(dutch)
+    }
+
+    suspend fun availableVoices(dutch: Boolean): List<VoiceCandidate> {
+        awaitReady()
+        return onVoiceThread { readVoicesLocked(dutch) }
+    }
+
+    fun statusMessage(dutch: Boolean): String {
+        return if (state == VoiceEngineState.Ready) {
+            if (dutch) {
+                "Spraak klaar: $cachedEnginePackage, $cachedVoiceCount stemmen"
+            } else {
+                "Voice ready: $cachedEnginePackage, $cachedVoiceCount voices"
+            }
+        } else {
+            val reason = lastError ?: state.name
+            if (dutch) {
+                "Spraak niet beschikbaar: $reason"
+            } else {
+                "Voice unavailable: $reason"
+            }
+        }
+    }
+
+    fun diagnosticsLine(): String {
+        val language = lastLanguageResult?.toString() ?: "—"
+        val fallback = if (languageFallbackUsed) " fallback=default" else ""
+        val error = lastError ?: "—"
+        return "voice: engine=$cachedEnginePackage init=${state.name} language=$language$fallback voices=$cachedVoiceCount lastError=$error"
     }
 
     fun shutdown() {
-        runCatching {
-            tts?.stop()
-            tts?.shutdown()
-        }
-        tts = null
-        ready = false
-        pending = null
-    }
-
-    private fun speak(settings: AppSettings, phrase: String) {
-        runCatching {
-            ensureEngine()
-            if (initFailed) return
-            if (!ready) {
-                pending = phrase
-                return
-            }
-            applyVoice(settings)
-            requestDuck()
-            val volume = (settings.voiceVolumePct.coerceIn(0, 100) / 100f)
-            val params = android.os.Bundle().apply {
-                putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume)
-            }
-            tts?.speak(phrase, TextToSpeech.QUEUE_ADD, params, "xiro-voice-${System.currentTimeMillis()}")
+        runOnVoiceSync {
+            abandonFocusLocked()
+            teardownEngineLocked()
+            pendingPhrase = null
+            pendingSettings = null
+            completeWaitersLocked(false)
+            state = VoiceEngineState.Idle
+            cachedVoiceCount = 0
         }
     }
 
-    private fun ensureEngine() {
-        if (tts != null || initFailed) return
-        tts = TextToSpeech(appContext) { status ->
-            runCatching {
-                if (status != TextToSpeech.SUCCESS) {
-                    initFailed = true
-                    ready = false
-                    return@TextToSpeech
-                }
-                ready = true
-                lastSettings?.let { applyVoice(it) }
-                pending?.let { phrase ->
-                    pending = null
-                    lastSettings?.let { speak(it, phrase) }
+    private suspend fun awaitReady(timeoutMs: Long = INIT_TIMEOUT_MS): Boolean {
+        val deferred = CompletableDeferred<Boolean>()
+        onVoiceThread {
+            maybeRetryLocked()
+            when (state) {
+                VoiceEngineState.Ready -> deferred.complete(true)
+                VoiceEngineState.Failed -> deferred.complete(false)
+                else -> {
+                    ensureEngineLocked()
+                    when (state) {
+                        VoiceEngineState.Ready -> deferred.complete(true)
+                        VoiceEngineState.Failed -> deferred.complete(false)
+                        else -> waiters += deferred
+                    }
                 }
             }
         }
-        tts?.setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build(),
-        )
+        val result = withTimeoutOrNull(timeoutMs) { deferred.await() }
+        if (result == null) {
+            onVoiceThread {
+                waiters.remove(deferred)
+                if (state != VoiceEngineState.Ready) {
+                    lastError = lastError ?: "init timeout"
+                }
+            }
+            return state == VoiceEngineState.Ready
+        }
+        return result
     }
 
-    private fun applyVoice(settings: AppSettings) {
-        val engine = tts ?: return
+    private fun speakLocked(settings: AppSettings, phrase: String) {
+        lastSettings = settings
+        maybeRetryLocked()
+        ensureEngineLocked()
+        when (state) {
+            VoiceEngineState.Failed -> return
+            VoiceEngineState.Ready -> speakNowLocked(settings, phrase)
+            VoiceEngineState.Idle, VoiceEngineState.Initializing -> {
+                pendingPhrase = phrase
+                pendingSettings = settings
+            }
+        }
+    }
+
+    private fun speakNowLocked(settings: AppSettings, phrase: String) {
+        val current = engine ?: return
+        applyVoiceLocked(settings)
+        audioFocus.requestDuck()
+        val volume = settings.voiceVolumePct.coerceIn(0, 100) / 100f
+        val utteranceId = "xiro-voice-${clock()}-${phrase.hashCode()}"
+        val started = current.speak(phrase, utteranceId, volume)
+        if (!started) {
+            lastError = "speak failed"
+            abandonFocusLocked()
+        }
+    }
+
+    private fun ensureEngineLocked() {
+        if (state == VoiceEngineState.Ready || state == VoiceEngineState.Initializing) return
+        if (state == VoiceEngineState.Failed) return
+        state = VoiceEngineState.Initializing
+        lastError = null
+        languageFallbackUsed = false
+        val created = runCatching { engineFactory.create() }.getOrElse { error ->
+            markFailedLocked(error.message ?: "engine create failed")
+            return
+        }
+        engine = created
+        cachedEnginePackage = created.enginePackage ?: "—"
+        created.setSpeechAudioAttributes(speechAttributes())
+        created.setProgressListener(object : VoiceUtteranceListener {
+            override fun onDone(utteranceId: String) {
+                postToVoiceThread { abandonFocusLocked() }
+            }
+
+            override fun onError(utteranceId: String) {
+                postToVoiceThread {
+                    lastError = lastError ?: "utterance error"
+                    abandonFocusLocked()
+                }
+            }
+        })
+        val started = runCatching {
+            created.initialize { success ->
+                postToVoiceThread { onEngineInitLocked(created, success) }
+            }
+            true
+        }.getOrElse { error ->
+            markFailedLocked(error.message ?: "init failed")
+            false
+        }
+        if (!started) return
+        cachedEnginePackage = created.enginePackage ?: cachedEnginePackage
+    }
+
+    private fun onEngineInitLocked(created: VoiceTtsEngine, success: Boolean) {
+        if (engine !== created) return
+        if (!success) {
+            markFailedLocked("init failed")
+            pendingPhrase = null
+            pendingSettings = null
+            completeWaitersLocked(false)
+            return
+        }
+        state = VoiceEngineState.Ready
+        lastError = null
+        cachedEnginePackage = created.enginePackage ?: cachedEnginePackage
+        lastSettings?.let { applyVoiceLocked(it) }
+        cachedVoiceCount = created.voices().size
+        completeWaitersLocked(true)
+        val phrase = pendingPhrase
+        val settings = pendingSettings ?: lastSettings
+        pendingPhrase = null
+        pendingSettings = null
+        if (phrase != null && settings != null) {
+            speakNowLocked(settings, phrase)
+        }
+    }
+
+    private fun maybeRetryLocked() {
+        if (state != VoiceEngineState.Failed) return
+        if (clock() - lastFailedAtMs < RETRY_BACKOFF_MS) return
+        teardownEngineLocked()
+        state = VoiceEngineState.Idle
+        lastError = null
+    }
+
+    private fun markFailedLocked(reason: String) {
+        state = VoiceEngineState.Failed
+        lastFailedAtMs = clock()
+        lastError = reason
+        cachedVoiceCount = 0
+        teardownEngineLocked()
+    }
+
+    private fun applyVoiceLocked(settings: AppSettings) {
+        val current = engine ?: return
         val dutch = nl.xiro.xplorerv.data.UiLanguage.dutch
         val wanted = VoiceSelector.localeFor(dutch)
-        runCatching { engine.language = wanted }
-        val voices = engine.voices.orEmpty().map { it.toCandidate() }
+        val languageResult = current.setLanguage(wanted)
+        lastLanguageResult = languageResult
+        if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
+            languageResult == TextToSpeech.LANG_NOT_SUPPORTED ||
+            languageResult < 0
+        ) {
+            languageFallbackUsed = true
+            val fallback = Locale.getDefault()
+            val fallbackResult = current.setLanguage(fallback)
+            if (fallbackResult < 0) {
+                lastError = "language missing, using engine default"
+            }
+        }
+        val voices = current.voices()
+        cachedVoiceCount = voices.size
         val picked = VoiceSelector.pick(voices, wanted, settings.voiceName.takeIf { it.isNotBlank() })
         if (picked != null) {
-            engine.voices?.firstOrNull { it.name == picked.name }?.let { engine.voice = it }
+            current.setVoiceByName(picked.name)
         }
-        engine.setSpeechRate(settings.voiceSpeechRate.coerceIn(0.6f, 1.3f))
-        engine.setPitch(0.96f)
+        current.setSpeechRate(settings.voiceSpeechRate.coerceIn(0.6f, 1.3f))
+        current.setPitch(0.96f)
     }
 
-    private fun requestDuck() {
-        runCatching {
-            val audio = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-            if (Build.VERSION.SDK_INT >= 26) {
-                val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                            .build(),
-                    )
-                    .build()
-                audio.requestAudioFocus(request)
-            } else {
-                @Suppress("DEPRECATION")
-                audio.requestAudioFocus(
-                    null,
-                    AudioManager.STREAM_MUSIC,
-                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
-                )
+    private fun readVoicesLocked(dutch: Boolean): List<VoiceCandidate> {
+        val current = engine ?: return emptyList()
+        if (state != VoiceEngineState.Ready) return emptyList()
+        val wanted = VoiceSelector.localeFor(dutch)
+        val all = current.voices()
+        cachedVoiceCount = all.size
+        val filtered = all.filter { voice ->
+            voice.locale.language.equals(wanted.language, ignoreCase = true) ||
+                voice.locale.language.equals(Locale.getDefault().language, ignoreCase = true)
+        }
+        val pool = filtered.ifEmpty { all }
+        return pool.sortedByDescending { VoiceSelector.score(it, wanted) }
+    }
+
+    private fun teardownEngineLocked() {
+        runCatching { engine?.stop() }
+        runCatching { engine?.shutdown() }
+        engine = null
+    }
+
+    private fun abandonFocusLocked() {
+        runCatching { audioFocus.abandon() }
+    }
+
+    private fun completeWaitersLocked(ok: Boolean) {
+        val copy = waiters.toList()
+        waiters.clear()
+        copy.forEach { waiter ->
+            if (!waiter.isCompleted) waiter.complete(ok)
+        }
+    }
+
+    private fun testPhrase(dutch: Boolean): String {
+        return if (dutch) "Spraakmelding test. Verbinding hersteld." else "Voice alert test. Connection restored."
+    }
+
+    private fun isVoiceThread(): Boolean = Looper.myLooper() == mainHandler.looper
+
+    private fun postToVoiceThread(block: () -> Unit) {
+        if (isVoiceThread()) {
+            block()
+        } else {
+            mainHandler.post(block)
+        }
+    }
+
+    private suspend fun <T> onVoiceThread(block: () -> T): T {
+        if (isVoiceThread()) return block()
+        return suspendCancellableCoroutine { continuation ->
+            mainHandler.post {
+                try {
+                    continuation.resume(block())
+                } catch (error: Throwable) {
+                    continuation.resumeWithException(error)
+                }
             }
         }
     }
 
-    private fun Voice.toCandidate(): VoiceCandidate = VoiceCandidate(
-        name = name,
-        locale = locale,
-        networkRequired = isNetworkConnectionRequired,
-        features = features ?: emptySet(),
-        quality = quality,
-    )
+    private fun runOnVoiceSync(block: () -> Unit) {
+        if (isVoiceThread()) {
+            block()
+            return
+        }
+        val done = CountDownLatch(1)
+        mainHandler.post {
+            try {
+                block()
+            } finally {
+                done.countDown()
+            }
+        }
+        done.await(2, TimeUnit.SECONDS)
+    }
+
+    companion object {
+        const val INIT_TIMEOUT_MS = 5_000L
+        const val RETRY_BACKOFF_MS = 10_000L
+
+        fun speechAttributes(): AudioAttributes {
+            return AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+        }
+    }
 }

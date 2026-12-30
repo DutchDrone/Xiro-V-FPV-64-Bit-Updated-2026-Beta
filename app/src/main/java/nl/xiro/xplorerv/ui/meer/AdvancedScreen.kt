@@ -154,6 +154,7 @@ fun AdvancedScreen(
     fun badge(cmd: Int): String? = cameraState.syncRows.firstOrNull { it.cmd == cmd }?.badge()
     val app = context.applicationContext as XiroApp
     var voices by remember { mutableStateOf(emptyList<nl.xiro.xplorerv.voice.VoiceCandidate>()) }
+    var voiceStatus by remember { mutableStateOf<String?>(null) }
     var volumePct by remember(settings.voiceVolumePct) { mutableIntStateOf(settings.voiceVolumePct) }
     var speechRate by remember(settings.voiceSpeechRate) { mutableFloatStateOf(settings.voiceSpeechRate) }
     var positionRevealed by remember { mutableStateOf(false) }
@@ -176,9 +177,8 @@ fun AdvancedScreen(
     val scope = rememberCoroutineScope()
     fun loadVoices() {
         scope.launch {
-            voices = withContext(Dispatchers.IO) {
-                runCatching { app.voiceAlerts.availableVoices(dutch) }.getOrDefault(emptyList())
-            }
+            voices = runCatching { app.voiceAlerts.availableVoices(dutch) }.getOrDefault(emptyList())
+            voiceStatus = app.voiceAlerts.statusMessage(dutch)
         }
     }
 
@@ -572,7 +572,7 @@ fun AdvancedScreen(
         }
         item(key = "voice-load") {
             BigOutlinedButton(
-                if (dutch) "Stemmen laden" else "Load voices",
+                stringResource(R.string.advanced_voice_load),
                 { loadVoices() },
                 modifier = Modifier.testTag("advanced-voice-load"),
             )
@@ -618,11 +618,25 @@ fun AdvancedScreen(
             BigOutlinedButton(
                 stringResource(R.string.advanced_voice_test),
                 {
-                    loadVoices()
-                    app.voiceAlerts.test(settings, dutch)
+                    scope.launch {
+                        voiceStatus = runCatching {
+                            app.voiceAlerts.testAwait(settings, dutch)
+                        }.getOrElse { app.voiceAlerts.statusMessage(dutch) }
+                        voices = runCatching { app.voiceAlerts.availableVoices(dutch) }.getOrDefault(emptyList())
+                    }
                 },
                 modifier = Modifier.testTag("advanced-voice-test"),
             )
+        }
+        item(key = "voice-status") {
+            val status = voiceStatus
+            if (!status.isNullOrBlank()) {
+                Text(
+                    status,
+                    color = TextMuted,
+                    modifier = Modifier.testTag("advanced-voice-status"),
+                )
+            }
         }
         item(key = "flight-log-title") {
             OptionSectionHeader(stringResource(R.string.advanced_flight_log), "advanced-section-flight-log")

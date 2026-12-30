@@ -604,6 +604,9 @@
     <string name="advanced_voice_volume">Alarmvolume</string>
     <string name="advanced_voice_rate">Spreeksnelheid</string>
     <string name="advanced_voice_test">Test</string>
+    <string name="advanced_voice_load">Stemmen laden</string>
+    <string name="advanced_voice_ready">Spraak klaar: %1$s, %2$d stemmen</string>
+    <string name="advanced_voice_unavailable">Spraak niet beschikbaar: %1$s</string>
     <string name="advanced_flight_log">Vluchtlog</string>
     <string name="advanced_flight_log_empty">Nog geen vluchten gelogd.</string>
     <string name="advanced_last_position">Laatst bekende positie</string>

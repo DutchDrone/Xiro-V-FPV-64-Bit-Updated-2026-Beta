@@ -6,7 +6,7 @@ XIRO V Companion is an open-source 64-bit (arm64-v8a) Android FPV and camera com
 
 The original XIRO Xplore app is 32-bit and does not install on modern Android phones. This companion talks to the drone’s Novatek NT96655 camera over the XIRO Wi-Fi / Range Extender network and shows live RTSP video, camera and SD controls, and passive flight telemetry. Flight and gimbal stay with the physical RC controller.
 
-This repository is the source for **v1.5.30** (`versionCode` 36), package `nl.xiro.xplorerv`. The UI is available in Dutch and English. Minimum Android version: 8.0 (API 26).
+This repository is the source for **v1.5.31** (`versionCode` 37), package `nl.xiro.xplorerv`. The UI is available in Dutch and English. Minimum Android version: 8.0 (API 26).
 
 ## Download
 
@@ -19,7 +19,7 @@ Install notes:
 - Connect the phone to the **Range Extender** Wi-Fi, not a leftover drone or camera SSID.
 - Newer builds install over earlier ones when they share the same signing certificate.
 
-This is a **beta**. v1.5.30 has not been flight-tested after the live-edge catch-up removal. **Test on a real drone at your own risk.**
+This is a **beta**. v1.5.31 has not been re-tested on the owner's phone. **Test on a real drone at your own risk.**
 
 ## Features
 

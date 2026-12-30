@@ -56,6 +56,7 @@ data class UnifiedLogInput(
     val tcpBytesSent: Int,
     val udpBytesSent: Int,
     val crashLog: String? = null,
+    val voiceDiagnostics: String = "voice: engine=— init=Idle language=— voices=0 lastError=—",
 )
 
 @OptIn(UnstableApi::class)
@@ -82,8 +83,8 @@ object UnifiedLogExport {
         val cmd2014 = get(app, settings, NovatekCommands.LIVE_BITRATE, timeout)
         val cmd3017 = get(app, settings, NovatekCommands.DISK_FREE, timeout)
         val parsed2014 = NovatekXmlParser.parse(cmd2014.body)
-        val versionName = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_NAME }.getOrDefault("1.5.30")
-        val versionCode = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_CODE }.getOrDefault(36)
+        val versionName = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_NAME }.getOrDefault("1.5.31")
+        val versionCode = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_CODE }.getOrDefault(37)
         val linkEvents = LinkEventLog.render(dutch = false)
         val live2014 = BitrateReadback.kbPerSec(parsed2014, 2014)
         if (!live2014.isNullOrBlank()) {
@@ -137,6 +138,8 @@ object UnifiedLogExport {
                 tcpBytesSent = app.telemetryListener.applicationBytesSent.get(),
                 udpBytesSent = app.udp6800Listener.applicationBytesSent.get(),
                 crashLog = CrashLogStore.exportText(app),
+                voiceDiagnostics = runCatching { app.voiceAlerts.diagnosticsLine() }
+                    .getOrDefault("voice: engine=— init=Idle language=— voices=0 lastError=—"),
             ),
             gpsRedacted = gpsRedacted,
         )
@@ -165,6 +168,7 @@ object UnifiedLogExport {
             appendLine("streamPreset=${settings.streamPreset}")
             appendLine("customLiveBitrate=${LiveStreamBitrate.label(settings.customLiveBitrateMbps, dutch = false)}")
             appendLine("liveCatchUp=off")
+            appendLine(input.voiceDiagnostics)
             appendLine("photoAutoModeSwitch=${settings.photoAutoModeSwitch}")
             appendLine("gpsRedacted=${settings.gpsRedacted}")
             appendLine("gpsMasked=${settings.gpsMasked}")

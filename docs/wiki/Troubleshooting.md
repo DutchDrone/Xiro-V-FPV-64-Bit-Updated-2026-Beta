@@ -11,7 +11,7 @@ The buttons are labelled **Copy all** and **Share all** (Dutch: **Kopieer alles*
 
 The report includes:
 
-- App / settings (version, mode, transport, GPS mask flags, `liveCatchUp=off`)
+- App / settings (version, mode, transport, GPS mask flags, `liveCatchUp=off`, and a `voice:` diagnostics line)
 - Wi-Fi radar / network (RSSI, link speed, channel, lock, bind, RTSP transport, resolution, fps, bitrate)
 - Camera capabilities / readbacks (`cmd=3002`, `3014`, `2010`, `2014`, `3017`, recent writes)
 - Link events
@@ -42,10 +42,15 @@ You can also open **Diagnostics** for Wi-Fi details and **Full drone test**, and
 ## Voice silent
 
 - Confirm **Options → Voice alerts** is On.
-- Advanced → **Voice alerts** → **Test**.
-- Tap **Load voices**. Pick a voice or leave Automatic.
+- Switch to Advanced and open **Options → Advanced & Diagnostics → Voice alerts**.
+- Tap **Test**. Wait for the status line under the button:
+  - `Voice ready: <engine>, <n> voices` / `Spraak klaar: <engine>, <n> stemmen`
+  - `Voice unavailable: <reason>` / `Spraak niet beschikbaar: <reason>`
+- Tap **Load voices** / **Stemmen laden** if the voice list is empty. That also writes the same status line.
+- If init failed, wait at least 10 seconds and tap **Test** again. v1.5.31 retries a failed engine start at most once per 10 seconds.
+- Export **Copy all** / **Share all** and read the `voice:` line (`engine`, `init`, `language`, `voices`, `lastError`).
 - Raise alert volume (default 80%) and the phone volume.
-- Install a Dutch or English voice in the phone’s text-to-speech settings.
+- Open the phone’s **Text-to-speech** settings, install or enable a Dutch or English voice, and set that engine as the default.
 - Unknown telemetry stays silent on purpose.
 
 ## Other

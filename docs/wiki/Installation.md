@@ -11,13 +11,13 @@ The APK is built with `abiFilters += "arm64-v8a"` only. 32-bit phones cannot ins
 ## Download the APK
 
 1. Open [GitHub Releases (latest)](https://github.com/DutchDrone/Xiro-V-FPV-64-Bit-Updated-2026-Beta/releases/latest).
-2. Download the APK attached to that release (for v1.5.30 the file is `xiro-v-companion-v1.5.30-direct.apk`).
+2. Download the APK attached to that release (for v1.5.31 the file is `xiro-v-companion-v1.5.31-direct.apk`).
 3. On the phone, allow installs from the browser or file manager you used (**unknown sources** / **Install unknown apps**). The exact menu name depends on the Android version.
 4. Open the APK and install it.
 
 ## Updates
 
-Newer builds install **over** earlier ones when they share the same package (`nl.xiro.xplorerv`) and signing certificate. The v1.5.30 release notes list signing certificate SHA-256 `32c1364e122526c131403ffd43404299eed76b963ae0a561e9235b1f253bc51a`. You do not need to uninstall first if that certificate matches.
+Newer builds install **over** earlier ones when they share the same package (`nl.xiro.xplorerv`) and signing certificate. The v1.5.31 release notes list signing certificate SHA-256 `32c1364e122526c131403ffd43404299eed76b963ae0a561e9235b1f253bc51a`. You do not need to uninstall first if that certificate matches.
 
 ## Connect to the drone Wi-Fi
 

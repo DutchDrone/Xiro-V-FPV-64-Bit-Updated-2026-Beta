@@ -76,7 +76,7 @@ Opened from Options in Advanced mode. Includes:
 - Buffer (default Balanced), low-latency decoder (default Off)
 - Auto time sync (default On)
 - **Anonymous export (clear GPS)** (default On)
-- Voice picker, **Load voices**, alert volume (default 80%), speech rate (default 0.90), **Test**
+- Voice picker, **Load voices**, alert volume (default 80%), speech rate (default 0.90), **Test**, and a status line after Test or Load
 - Flight log, last known position (hidden until Reveal)
 - Pro image controls, **Reset image defaults**
 - Crash log, diagnostic bundle

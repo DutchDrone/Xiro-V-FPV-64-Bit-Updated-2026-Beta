@@ -6,6 +6,8 @@ The app can speak short alerts with the phone’s text-to-speech engine. Phrases
 
 Volume, speech rate, and voice picker live under **Advanced & Diagnostics** (Advanced mode only).
 
+v1.5.31 uses one TTS engine on the main thread. **Test** and **Load voices** wait up to 5 seconds for the engine to finish starting. A failed start can retry on the next request, at most once per 10 seconds.
+
 ## Defaults (Advanced → Voice alerts)
 
 | Control | Default |
@@ -14,7 +16,16 @@ Volume, speech rate, and voice picker live under **Advanced & Diagnostics** (Adv
 | Alert volume | 80% |
 | Speech rate | 0.90 (range 0.60–1.30) |
 
-Tap **Load voices** to fill the Voice chips (up to 8). Tap **Test** to hear: *Voice alert test. Connection restored.* / *Spraakmelding test. Verbinding hersteld.*
+Tap **Load voices** (Dutch: **Stemmen laden**) to fill the Voice chips (up to 8). Tap **Test** to hear: *Voice alert test. Connection restored.* / *Spraakmelding test. Verbinding hersteld.*
+
+After **Test** or **Load voices**, Advanced shows a status line under those buttons:
+
+- English ready: `Voice ready: <engine>, <n> voices` (`advanced_voice_ready`)
+- English unavailable: `Voice unavailable: <reason>` (`advanced_voice_unavailable`)
+- Dutch ready: `Spraak klaar: <engine>, <n> stemmen`
+- Dutch unavailable: `Spraak niet beschikbaar: <reason>`
+
+The same status text is built in `FlightVoiceAlerts.statusMessage`.
 
 ## What it can say
 
@@ -44,10 +55,17 @@ The Fly HUD colours battery, GPS, link, SD, and camera-write state. Unknown valu
 1. Switch to **Advanced**.
 2. Open **Options → Advanced & Diagnostics**.
 3. Under **Voice alerts**, tap **Load voices**, pick a voice if you want, then tap **Test**.
-4. Turn the phone media/accessibility volume up. The engine uses accessibility speech audio.
+4. Wait for the status line under **Test**. Ready means the engine started. Unavailable shows the reason.
+5. Raise the phone volume used for navigation/guidance speech. v1.5.31 requests `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE`.
+
+## Log line
+
+**Copy all** / **Share all** include a diagnostics line in the App / settings section:
+
+`voice: engine=<package> init=<Idle|Initializing|Ready|Failed> language=<result> voices=<n> lastError=<reason>`
+
+If language fallback ran, the line also contains `fallback=default`.
 
 ## Phone text-to-speech tip
 
-If Test is silent, open the phone’s **Text-to-speech** settings, install or enable a Dutch or English voice, and set that engine as the default. Then return to the app and tap **Test** again.
-
-v1.5.30 is the version on `main`. A later voice-engine fix (v1.5.31) was not merged when this page was written.
+If Test is silent, read the status line, then open the phone’s **Text-to-speech** settings, install or enable a Dutch or English voice, and set that engine as the default. Return to the app and tap **Test** again. If init failed, wait at least 10 seconds before the next retry.

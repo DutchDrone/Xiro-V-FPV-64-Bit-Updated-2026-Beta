@@ -2,7 +2,7 @@
 
 **XIRO V Companion** is een onofficiële 64-bit Android-app voor de XIRO Xplorer V. Geen officiële XIRO-app. Dit is een **beta**. Test op eigen risico.
 
-Huidige bron op `main`: **v1.5.30**.
+Huidige bron op `main`: **v1.5.31**.
 
 ## Installeren
 

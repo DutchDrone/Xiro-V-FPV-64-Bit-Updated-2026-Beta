@@ -97,6 +97,18 @@ class GpsSafetyConsistencyRegressionTest {
     }
 
     @Test
+    fun finishSessionDoesNotHideAJumpThatHappenedWhileStopped() {
+        val settings = AppSettings.defaults()
+        val steady = decode(DamSquareFrames.valid(utcSecond = 1))
+        val jumped = decode(shiftedDamFrame())
+        tick(settings, steady, packets = 1, nowMs = 1_000L)
+        assertTrue(app.gpsFixSafety.lastSafe())
+        app.flightSafety.finishSession(nowMs = 1_100L)
+        tick(settings, jumped, packets = 2, nowMs = 1_200L)
+        assertFalse(app.gpsFixSafety.lastSafe())
+    }
+
+    @Test
     fun recomposingHudMustKeepTheRejectedJumpUnsafe() {
         val settings = AppSettings.defaults()
         val steady = decode(DamSquareFrames.valid(utcSecond = 1))

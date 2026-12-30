@@ -39,6 +39,9 @@ class EncryptedGpsStore(
     private var ramFix: LastKnownFix? = null
 
     @Volatile
+    private var lastSavedFix: LastKnownFix? = null
+
+    @Volatile
     var lastError: String? = null
         private set
 
@@ -61,17 +64,23 @@ class EncryptedGpsStore(
         }
     }
 
-    fun save(fix: LastKnownFix) {
-        val started = generation.get()
+    fun currentGeneration(): Long = generation.get()
+
+    fun save(fix: LastKnownFix, expectedGeneration: Long = generation.get()) {
+        if (generation.get() != expectedGeneration) return
         try {
             val plain = encode(fix)
             val blob = crypto.encrypt(plain)
             plain.fill(0)
             synchronized(lock) {
-                if (generation.get() != started) {
+                if (generation.get() != expectedGeneration) {
+                    return
+                }
+                if (samePosition(lastSavedFix, fix) && hasStoredFixLocked()) {
                     return
                 }
                 atomicWrite(blob)
+                lastSavedFix = fix
                 lastError = null
             }
         } catch (t: Throwable) {
@@ -112,11 +121,12 @@ class EncryptedGpsStore(
         }
     }
 
-    fun erase() = clear()
+    fun erase(): Boolean = clear()
 
-    fun clear() {
+    fun clear(): Boolean {
         synchronized(lock) {
             clearLocked()
+            return lastError == null && !file.exists() && ramFix == null
         }
     }
 
@@ -127,6 +137,7 @@ class EncryptedGpsStore(
     private fun clearLocked() {
         generation.incrementAndGet()
         ramFix = null
+        lastSavedFix = null
         try {
             val tmp = tmpFile()
             if (tmp.exists()) tmp.delete()
@@ -175,6 +186,17 @@ class EncryptedGpsStore(
             }
         }
         if (tmp.exists()) tmp.delete()
+    }
+
+    private fun hasStoredFixLocked(): Boolean =
+        file.isFile && file.length() > AesGcmGpsCrypto.IV_BYTES.toLong()
+
+    private fun samePosition(previous: LastKnownFix?, next: LastKnownFix): Boolean {
+        if (previous == null) return false
+        return previous.latitude == next.latitude &&
+            previous.longitude == next.longitude &&
+            previous.homeLatitude == next.homeLatitude &&
+            previous.homeLongitude == next.homeLongitude
     }
 
     private fun tmpFile(): File = File(file.parentFile ?: file.absoluteFile.parentFile, file.name + ".tmp")

@@ -135,7 +135,7 @@ Battery thresholds live in `BatteryThresholds`:
 
 TTS audio attributes and the progress listener are applied in `FlightVoiceAlerts.onEngineInitLocked()`, after the engine reports ready.
 
-GPS reliability is evaluated once by the process-wide `GpsFixSafetyTracker`. HUD, TelemetryScreen, voice, flight history, and speed read that result. Compose recomposition does not re-evaluate GPS safety.
+GPS reliability is evaluated once by the process-wide `GpsFixSafetyTracker`. HUD, TelemetryScreen, voice, flight history, and speed read that result. Compose recomposition does not re-evaluate GPS safety. `finishSession()` does not reset that tracker, so backgrounding does not hide a jump that happened while the app was stopped. HUD speed is computed by `FlightSafetyTicker`, not during composition.
 
 ## Dead code and unused resources
 

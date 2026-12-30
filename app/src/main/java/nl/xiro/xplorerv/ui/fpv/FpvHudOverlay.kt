@@ -113,6 +113,7 @@ data class FpvHudModel(
     val captureBytesSent: Int,
     val udp6800: Udp6800LiveSnapshot? = null,
     val gpsFixSafe: Boolean = false,
+    val gpsSpeedLabel: String = GpsSpeedCalculator.UNKNOWN,
     val privacyMaskGps: Boolean = true,
     val gpsRedactedExport: Boolean = true,
     val crosshair: Boolean = false,
@@ -220,8 +221,7 @@ fun BoxScope.FpvHudOverlay(
     LaunchedEffect(gpsFixSafe) {
         if (gpsFixSafe) gpsWasLocked = true
     }
-    val speedCalc = remember { GpsSpeedCalculator() }
-    val speedLabel = if (gpsFixSafe) speedCalc.update(model.udp6800) else GpsSpeedCalculator.UNKNOWN
+    val speedLabel = model.gpsSpeedLabel
     val gpsHasLive = model.udp6800?.let { live ->
         live.listening && !live.stale && live.lastFrame != null
     } == true

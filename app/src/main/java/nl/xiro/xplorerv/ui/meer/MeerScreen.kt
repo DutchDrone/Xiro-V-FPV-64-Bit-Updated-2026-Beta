@@ -116,9 +116,11 @@ fun MeerScreen(
                     onClick = {
                         gpsEraseOpen = false
                         scope.launch {
-                            withContext(Dispatchers.IO) { app.gpsStore.erase() }
+                            val erased = withContext(Dispatchers.IO) { app.gpsStore.erase() }
                             gpsStoreLabel = withContext(Dispatchers.IO) { app.gpsStore.storedStateLabel(dutch) }
-                            Toast.makeText(context, context.getString(R.string.erase_gps_done), Toast.LENGTH_SHORT).show()
+                            if (erased) {
+                                Toast.makeText(context, context.getString(R.string.erase_gps_done), Toast.LENGTH_SHORT).show()
+                            }
                         }
                     },
                     modifier = Modifier.testTag("options-gps-erase-confirm"),

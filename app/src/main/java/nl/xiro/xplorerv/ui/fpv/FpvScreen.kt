@@ -602,6 +602,7 @@ fun FpvScreen(
         captureBytesSent = commandState.captureBytesSent,
         udp6800 = commandState.udp6800,
         gpsFixSafe = commandState.gpsFixSafe,
+        gpsSpeedLabel = commandState.gpsSpeedLabel,
         privacyMaskGps = privacyMaskGps,
         gpsRedactedExport = gpsRedactedExport,
         crosshair = crosshair,

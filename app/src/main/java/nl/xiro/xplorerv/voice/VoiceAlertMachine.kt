@@ -45,6 +45,7 @@ class VoiceAlertMachine(
     private var lastLink: LinkLevel = LinkLevel.UNKNOWN
     private var lastBatteryBand: Int? = null
     private var firedBattery10 = false
+    private var lastSpokenBatterySeverity = 0
     private var lastSd: SdLevel = SdLevel.UNKNOWN
     private var lastCameraFail = false
     private var lastUnexpectedStop = false
@@ -56,6 +57,7 @@ class VoiceAlertMachine(
         lastLink = LinkLevel.UNKNOWN
         lastBatteryBand = null
         firedBattery10 = false
+        lastSpokenBatterySeverity = 0
         lastSd = SdLevel.UNKNOWN
         lastCameraFail = false
         lastUnexpectedStop = false
@@ -158,8 +160,25 @@ class VoiceAlertMachine(
             previous > 30 && pct <= 30 -> if (sample.dutch) "Accu 30 procent" else "Battery 30 percent"
             else -> return null
         }
-        if (pct > 30) lastSpokenAt.remove(VoiceCategory.BATTERY)
-        return cooled(sample, VoiceCategory.BATTERY, phrase)
+        if (pct > 30) {
+            lastSpokenAt.remove(VoiceCategory.BATTERY)
+            lastSpokenBatterySeverity = 0
+        }
+        val severity = batterySeverity(pct)
+        val last = lastSpokenAt[VoiceCategory.BATTERY]
+        val cooledDown = last == null || sample.nowMs - last >= cooldownMs
+        if (!cooledDown && severity <= lastSpokenBatterySeverity) return null
+        lastSpokenAt[VoiceCategory.BATTERY] = sample.nowMs
+        lastSpokenBatterySeverity = severity
+        return VoiceUtterance(VoiceCategory.BATTERY, phrase)
+    }
+
+    private fun batterySeverity(pct: Int): Int = when {
+        pct <= 10 -> 4
+        pct <= 15 -> 3
+        pct <= 20 -> 2
+        pct <= 30 -> 1
+        else -> 0
     }
 
     private fun speakSd(sample: VoiceAlertSample): VoiceUtterance? {

@@ -137,6 +137,10 @@ class FlightVoiceAlerts internal constructor(
         return "voice: engine=$cachedEnginePackage init=${state.name} language=$language$fallback voices=$cachedVoiceCount lastError=$error"
     }
 
+    fun resetSession() {
+        postToVoiceThread { machine.reset() }
+    }
+
     fun shutdown() {
         runOnVoiceSync {
             abandonFocusLocked()
@@ -187,8 +191,10 @@ class FlightVoiceAlerts internal constructor(
             VoiceEngineState.Failed -> return
             VoiceEngineState.Ready -> speakNowLocked(settings, phrase)
             VoiceEngineState.Idle, VoiceEngineState.Initializing -> {
-                pendingPhrase = phrase
-                pendingSettings = settings
+                if (pendingPhrase == null || isCriticalPhrase(phrase) || !isCriticalPhrase(pendingPhrase!!)) {
+                    pendingPhrase = phrase
+                    pendingSettings = settings
+                }
             }
         }
     }
@@ -218,19 +224,6 @@ class FlightVoiceAlerts internal constructor(
         }
         engine = created
         cachedEnginePackage = created.enginePackage ?: "—"
-        created.setSpeechAudioAttributes(speechAttributes())
-        created.setProgressListener(object : VoiceUtteranceListener {
-            override fun onDone(utteranceId: String) {
-                postToVoiceThread { abandonFocusLocked() }
-            }
-
-            override fun onError(utteranceId: String) {
-                postToVoiceThread {
-                    lastError = lastError ?: "utterance error"
-                    abandonFocusLocked()
-                }
-            }
-        })
         val started = runCatching {
             created.initialize { success ->
                 postToVoiceThread { onEngineInitLocked(created, success) }
@@ -256,6 +249,19 @@ class FlightVoiceAlerts internal constructor(
         state = VoiceEngineState.Ready
         lastError = null
         cachedEnginePackage = created.enginePackage ?: cachedEnginePackage
+        created.setSpeechAudioAttributes(speechAttributes())
+        created.setProgressListener(object : VoiceUtteranceListener {
+            override fun onDone(utteranceId: String) {
+                postToVoiceThread { abandonFocusLocked() }
+            }
+
+            override fun onError(utteranceId: String) {
+                postToVoiceThread {
+                    lastError = lastError ?: "utterance error"
+                    abandonFocusLocked()
+                }
+            }
+        })
         lastSettings?.let { applyVoiceLocked(it) }
         cachedVoiceCount = created.voices().size
         completeWaitersLocked(true)
@@ -389,6 +395,11 @@ class FlightVoiceAlerts internal constructor(
     companion object {
         const val INIT_TIMEOUT_MS = 5_000L
         const val RETRY_BACKOFF_MS = 10_000L
+
+        fun isCriticalPhrase(phrase: String): Boolean {
+            return phrase.contains("kritiek", ignoreCase = true) ||
+                phrase.contains("critical", ignoreCase = true)
+        }
 
         fun speechAttributes(): AudioAttributes {
             return AudioAttributes.Builder()

@@ -628,7 +628,10 @@
     <string name="hitbox_model">Model</string>
     <string name="hitbox_person_alert">Person alert</string>
     <string name="hitbox_tap_highlight">Tap to highlight</string>
+    <string name="hitbox_steer_arrow">Direction arrow</string>
     <string name="hitbox_preview">Live preview</string>
+    <string name="opt_stream_alert_beep">Warning tone</string>
+    <string name="opt_stream_alert_vibrate">Vibrate</string>
     <string name="gallery_format_sd">Format SD</string>
     <string name="gallery_format_title">Format microSD card?</string>
     <string name="gallery_format_body">All photos and videos on the microSD card will be permanently deleted. This uses cmd=3010&amp;par=1 and never formats internal flash. Stop recording first.</string>

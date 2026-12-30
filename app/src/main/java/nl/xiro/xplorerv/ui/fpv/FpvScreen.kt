@@ -144,7 +144,7 @@ fun FpvScreen(
     var topSafePx by remember { mutableStateOf(0f) }
     var bottomSafePx by remember { mutableStateOf(0f) }
     var highlightedBox by remember { mutableStateOf<DetectionBox?>(null) }
-    var highlightUntilMs by remember { mutableStateOf(0L) }
+    var highlightSeenAtMs by remember { mutableStateOf(0L) }
     val detectionsLatest = androidx.compose.runtime.rememberUpdatedState(detections)
     val videoWidthLatest = androidx.compose.runtime.rememberUpdatedState(videoWidth)
     val videoHeightLatest = androidx.compose.runtime.rememberUpdatedState(videoHeight)
@@ -342,12 +342,6 @@ fun FpvScreen(
     LaunchedEffect(detectionOn, settings.hitBoxTapHighlight) {
         if (!detectionOn || !settings.hitBoxTapHighlight) highlightedBox = null
     }
-    LaunchedEffect(highlightedBox, highlightUntilMs) {
-        val current = highlightedBox ?: return@LaunchedEffect
-        val remaining = highlightUntilMs - nl.xiro.xplorerv.time.Clocks.elapsedRealtime()
-        if (remaining > 0L) delay(remaining)
-        if (highlightedBox == current) highlightedBox = null
-    }
     LaunchedEffect(detectionOn, settings.hitBoxConfidencePct, settings.hitBoxModel, commandState.hitBoxPaused, dutchUi, languageKey) {
         if (!detectionOn) {
             detections = emptyList()
@@ -409,7 +403,7 @@ fun FpvScreen(
                         nl.xiro.xplorerv.vision.DetectionRuntime.hotSwap(
                             context = context,
                             current = null,
-                            scoreThreshold = nl.xiro.xplorerv.vision.HitBoxSettings.scoreThreshold(liveSettings.hitBoxConfidencePct),
+                            scoreThreshold = nl.xiro.xplorerv.vision.HitBoxSettings.hysteresisFloor(liveSettings.hitBoxConfidencePct),
                             modelAsset = model.assetName,
                             tracker = hitBoxTracker,
                         )
@@ -499,27 +493,40 @@ fun FpvScreen(
                                     dutch = dutchUi,
                                 )
                             } else {
-                                val filtered = nl.xiro.xplorerv.vision.HitBoxSettings.apply(
+                                val prepared = nl.xiro.xplorerv.vision.HitBoxSettings.prepareForTracker(
                                     found.getOrDefault(emptyList()),
                                     liveSettings,
                                 )
-                                val tracked = hitBoxTracker.update(filtered, nl.xiro.xplorerv.time.Clocks.elapsedRealtime())
-                                detections = tracked
+                                val tracked = hitBoxTracker.update(
+                                    prepared,
+                                    nl.xiro.xplorerv.time.Clocks.elapsedRealtime(),
+                                    nl.xiro.xplorerv.vision.HitBoxSettings.scoreThreshold(liveSettings.hitBoxConfidencePct),
+                                )
+                                detections = nl.xiro.xplorerv.vision.HitBoxSettings.limitBoxes(tracked, liveSettings)
                                 detectionNote = nl.xiro.xplorerv.vision.HitBoxRuntime.chipLabel(
                                     nl.xiro.xplorerv.vision.HitBoxRuntimeKind.ACTIVE,
                                     tracked.count { !it.held },
                                     dutch = dutchUi,
                                 )
                                 highlightedBox = highlightedBox?.let { current ->
-                                    if (nl.xiro.xplorerv.time.Clocks.elapsedRealtime() > highlightUntilMs) null
-                                    else nl.xiro.xplorerv.vision.HitBoxSettings.trackHighlight(current, tracked) ?: current
+                                    val now = nl.xiro.xplorerv.time.Clocks.elapsedRealtime()
+                                    val (followed, seenAt) = nl.xiro.xplorerv.vision.HitBoxSettings.followLockedHighlight(
+                                        current,
+                                        tracked,
+                                        highlightSeenAtMs,
+                                        now,
+                                    )
+                                    highlightSeenAtMs = seenAt
+                                    followed
                                 }
                                 val personPresent = tracked.any { box ->
                                     box.englishLabel == "person" ||
                                         box.labelNl.equals("persoon", true) ||
                                         box.labelNl.equals("person", true)
                                 }
-                                if (personAlertGate.onFrame(nl.xiro.xplorerv.time.Clocks.elapsedRealtime(), personPresent, liveSettings.hitBoxPersonAlert)) {
+                                if (liveSettings.voiceAlertsEnabled &&
+                                    personAlertGate.onFrame(nl.xiro.xplorerv.time.Clocks.elapsedRealtime(), personPresent, liveSettings.hitBoxPersonAlert)
+                                ) {
                                     (context.applicationContext as XiroApp).voiceAlerts.speakPerson(
                                         liveSettings,
                                         nl.xiro.xplorerv.data.UiLanguage.dutch,
@@ -700,14 +707,22 @@ fun FpvScreen(
                             up.position.y < fitted.top || up.position.y > fitted.bottom
                         ) {
                             highlightedBox = null
+                            highlightSeenAtMs = 0L
                             return@awaitEachGesture
                         }
                         val hit = nl.xiro.xplorerv.vision.HitBoxSettings.hitBoxAt(boxes, nx, ny)
                         if (hit != null) {
-                            highlightedBox = hit
-                            highlightUntilMs = nl.xiro.xplorerv.time.Clocks.elapsedRealtime() + 1_500L
+                            val current = highlightedBox
+                            if (current != null && current.trackId != 0 && current.trackId == hit.trackId) {
+                                highlightedBox = null
+                                highlightSeenAtMs = 0L
+                            } else {
+                                highlightedBox = hit
+                                highlightSeenAtMs = nl.xiro.xplorerv.time.Clocks.elapsedRealtime()
+                            }
                         } else {
                             highlightedBox = null
+                            highlightSeenAtMs = 0L
                         }
                     }
                 }
@@ -787,6 +802,30 @@ fun FpvScreen(
             }
             }
             }
+        }
+        if (detectionOn && settings.hitBoxSteerArrow) {
+            nl.xiro.xplorerv.ui.fpv.HitBoxSteerArrowOverlay(
+                highlighted = highlightedBox,
+                colorArgb = nl.xiro.xplorerv.vision.HitBoxSettings.colorArgb(settings.hitBoxColor),
+            )
+        }
+        commandState.streamBannerText?.let { banner ->
+            val bannerColor = when (commandState.streamBannerLevel) {
+                "RED" -> Color(0xFFB91C1C)
+                "GREEN" -> Color(0xFF15803D)
+                else -> Color(0xFFA16207)
+            }
+            Text(
+                banner,
+                color = Color.White,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .background(bannerColor.copy(alpha = 0.82f))
+                    .padding(horizontal = 10.dp, vertical = 3.dp)
+                    .testTag("fpv-stream-banner"),
+            )
         }
         val videoReady = playerState == FpvHudFormat.PLAYER_LIVE && (videoWidth ?: 0) > 0 && (videoHeight ?: 0) > 0
         FpvHudFormat.cameraSurfaceHint(playerState, playerError, videoReady)?.let { hint ->

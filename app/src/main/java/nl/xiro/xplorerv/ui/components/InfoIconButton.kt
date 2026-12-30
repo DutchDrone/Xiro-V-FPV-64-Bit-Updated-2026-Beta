@@ -703,7 +703,7 @@ object SettingInfos {
 
     fun hitBoxStroke(dutch: Boolean = UiLanguage.dutch) = SettingInfo(
         title = if (dutch) "Lijndikte" else "Line width",
-        does = if (dutch) "Dun 1.5 dp, Normaal 2.5 dp, Dik 4 dp." else "Thin 1.5 dp, Normal 2.5 dp, Thick 4 dp.",
+        does = if (dutch) "Extra dun 1 dp, Dun 1.5 dp, Normaal 2.5 dp, Dik 4 dp." else "Extra thin 1 dp, Thin 1.5 dp, Normal 2.5 dp, Thick 4 dp.",
         tradeoff = if (dutch) "Dikkere lijnen zijn beter zichtbaar in fel licht." else "Thicker lines stay visible in bright light.",
         summary = if (dutch) {
             "Dikte van de kaderlijnen. Dikker is beter zichtbaar in fel licht."
@@ -748,15 +748,72 @@ object SettingInfos {
     fun hitBoxCategory(dutch: Boolean = UiLanguage.dutch) = SettingInfo(
         title = if (dutch) "Categorieën" else "Categories",
         does = if (dutch) {
-            "Alles, Personen (person), Voertuigen (fiets, auto, motor, bus, vrachtwagen, trein, boot, vliegtuig) of Dieren (hond, kat, vogel, paard, schaap, koe en overige COCO-dieren)."
+            "Meerdere groepen tegelijk: Personen, Voertuigen, Lucht en water, Dieren, Straat, Sport, Spullen, Overig. Standaard alles aan. Lege keuze valt terug op alles."
         } else {
-            "All, People (person), Vehicles (bicycle, car, motorcycle, bus, truck, train, boat, airplane) or Animals (dog, cat, bird, horse, sheep, cow and other COCO animals)."
+            "Several groups at once: People, Vehicles, Air & water, Animals, Street, Sport, Belongings, Other. Default is all on. An empty choice falls back to all."
         },
         tradeoff = if (dutch) "Het COCO-model kan kleine of verre objecten missen." else "The COCO model can miss small or distant objects.",
         summary = if (dutch) {
-            "Welke objecten HitBox toont: alles, personen, voertuigen of dieren."
+            "Welke objectgroepen HitBox toont. Tik om een groep aan of uit te zetten."
         } else {
-            "Which objects HitBox shows: all, people, vehicles, or animals."
+            "Which object groups HitBox shows. Tap to turn a group on or off."
+        },
+    )
+
+    fun hitBoxSteerArrow(dutch: Boolean = UiLanguage.dutch) = SettingInfo(
+        title = if (dutch) "Richtingspijl" else "Direction arrow",
+        does = if (dutch) {
+            "Als een kader gemarkeerd is en het midden buiten de centrale zone van 15% breedte en hoogte ligt, verschijnt een kleine halfdoorzichtige pijl aan de schermrand naar links, rechts, omhoog of omlaag."
+        } else {
+            "When a box is highlighted and its center is outside the central 15% of width and height, a small semi-transparent arrow appears at the screen edge pointing left, right, up, or down."
+        },
+        tradeoff = if (dutch) {
+            "Puur visueel. Stuurt nooit een commando naar de drone. Verborgen als niets gemarkeerd is of HitBox uit staat."
+        } else {
+            "Visual only. Never sends a drone command. Hidden when nothing is highlighted or HitBox is off."
+        },
+        summary = if (dutch) {
+            "Toont een randpijl naar het gemarkeerde kader. Alleen weergave, standaard aan."
+        } else {
+            "Shows an edge arrow toward the highlighted box. Display only, default on."
+        },
+    )
+
+    fun streamAlertBeep(dutch: Boolean = UiLanguage.dutch) = SettingInfo(
+        title = if (dutch) "Waarschuwingstoon" else "Warning tone",
+        does = if (dutch) {
+            "Korte piep bij rood: geen nieuw beeld langer dan 2 s, of verbinding kwijt. Volume volgt het spraakvolume. Geel na 1 s hapert alleen spraak. Groen herstel 2 s."
+        } else {
+            "Short beep on red: no new frame for more than 2 s, or the link is lost. Volume follows speech volume. Yellow after 1 s of stutter speaks only. Green restore lasts 2 s."
+        },
+        tradeoff = if (dutch) {
+            "Onafhankelijk van spraak. Afkoelperiode 20 s per niveau. Uit dempt de toon; de banner blijft."
+        } else {
+            "Independent of speech. 20 s cooldown per level. Off mutes the tone; the banner stays."
+        },
+        summary = if (dutch) {
+            "Piept bij beeldverlies. Standaard aan. Banner blijft zichtbaar als de toon uit staat."
+        } else {
+            "Beeps when video is lost. Default on. The banner stays if the tone is off."
+        },
+    )
+
+    fun streamAlertVibrate(dutch: Boolean = UiLanguage.dutch) = SettingInfo(
+        title = if (dutch) "Trillen" else "Vibrate",
+        does = if (dutch) {
+            "Korte trilling bij rood beeldverlies, samen met of zonder toon. Duurt ongeveer 80 ms."
+        } else {
+            "Short vibration on red video loss, with or without the tone. Lasts about 80 ms."
+        },
+        tradeoff = if (dutch) {
+            "Onafhankelijk van spraak. Uit zet trillen uit; de banner blijft."
+        } else {
+            "Independent of speech. Off disables vibration; the banner stays."
+        },
+        summary = if (dutch) {
+            "Trilt bij beeldverlies. Standaard aan."
+        } else {
+            "Vibrates when video is lost. Default on."
         },
     )
 

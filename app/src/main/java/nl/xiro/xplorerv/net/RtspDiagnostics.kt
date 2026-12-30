@@ -27,7 +27,7 @@ object RtspDiagnostics {
     fun userAgent(): String {
         val version = runCatching { nl.xiro.xplorerv.BuildConfig.VERSION_NAME }.getOrNull()
             ?.takeIf { it.isNotBlank() }
-            ?: "1.5.31"
+            ?: "1.5.32"
         return "XIRO-V-Companion/$version"
     }
 

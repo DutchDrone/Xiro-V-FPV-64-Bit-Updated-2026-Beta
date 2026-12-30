@@ -290,6 +290,28 @@ fun MeerScreen(
                 )
             }
         }
+        item(key = "stream-beep") {
+            OptionChipRow(
+                label = stringResource(R.string.opt_stream_alert_beep),
+                value = SettingValueFormat.onOff(settings.streamAlertBeepEnabled, dutch),
+                options = listOf("on" to on, "off" to off),
+                selectedId = if (settings.streamAlertBeepEnabled) "on" else "off",
+                tag = "options-stream-beep",
+                info = SettingInfos.streamAlertBeep(dutch),
+                onSelect = { appViewModel.updateSettings { current -> current.copy(streamAlertBeepEnabled = it == "on") } },
+            )
+        }
+        item(key = "stream-vibrate") {
+            OptionChipRow(
+                label = stringResource(R.string.opt_stream_alert_vibrate),
+                value = SettingValueFormat.onOff(settings.streamAlertVibrateEnabled, dutch),
+                options = listOf("on" to on, "off" to off),
+                selectedId = if (settings.streamAlertVibrateEnabled) "on" else "off",
+                tag = "options-stream-vibrate",
+                info = SettingInfos.streamAlertVibrate(dutch),
+                onSelect = { appViewModel.updateSettings { current -> current.copy(streamAlertVibrateEnabled = it == "on") } },
+            )
+        }
         item(key = "voice") {
             OptionChipRow(
                 label = stringResource(R.string.opt_voice_alerts),

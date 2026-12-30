@@ -342,7 +342,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         runCatching { ViewModelProvider(this)[FpvViewModel::class.java].setActivityStarted(false) }
-        runCatching { (application as XiroApp).rtspSession.stopRelease() }
+        runCatching { (application as XiroApp).rtspSession.stopRelease(intentional = true) }
         runCatching { (application as XiroApp).flightWifiLock.releaseAll() }
         super.onStop()
     }
@@ -351,7 +351,7 @@ class MainActivity : ComponentActivity() {
         runCatching { (application as XiroApp).voiceAlerts.shutdown() }
         runCatching { (application as XiroApp).gpsStore.hide() }
         runCatching { (application as XiroApp).flightSafety.finishSession() }
-        runCatching { (application as XiroApp).rtspSession.stopRelease() }
+        runCatching { (application as XiroApp).rtspSession.stopRelease(intentional = true) }
         runCatching { (application as XiroApp).flightWifiLock.releaseAll() }
         super.onDestroy()
     }

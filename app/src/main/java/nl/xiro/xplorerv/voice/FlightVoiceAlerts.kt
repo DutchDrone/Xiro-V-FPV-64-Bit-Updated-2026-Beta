@@ -74,9 +74,18 @@ class FlightVoiceAlerts internal constructor(
         }
     }
 
+    fun speakPhrase(settings: AppSettings, phrase: String) {
+        postToVoiceThread {
+            lastSettings = settings
+            if (!settings.voiceAlertsEnabled) return@postToVoiceThread
+            speakLocked(settings, phrase)
+        }
+    }
+
     fun speakPerson(settings: AppSettings, dutch: Boolean) {
         postToVoiceThread {
             lastSettings = settings
+            if (!settings.voiceAlertsEnabled || !settings.hitBoxPersonAlert) return@postToVoiceThread
             speakLocked(settings, if (dutch) "Persoon in beeld" else "Person detected")
         }
     }

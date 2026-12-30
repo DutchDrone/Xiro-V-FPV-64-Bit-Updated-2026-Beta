@@ -3,6 +3,7 @@ package nl.xiro.xplorerv.vision
 import nl.xiro.xplorerv.data.AppSettings
 
 object HitBoxSettings {
+    const val HIGHLIGHT_GRACE_MS = 600L
     const val COLOR_GREEN = "green"
     const val COLOR_YELLOW = "yellow"
     const val COLOR_CYAN = "cyan"
@@ -13,6 +14,7 @@ object HitBoxSettings {
     const val STYLE_CORNERS = "corners"
     const val STYLE_FULL = "full"
 
+    const val STROKE_EXTRA_THIN = "extra_thin"
     const val STROKE_THIN = "thin"
     const val STROKE_NORMAL = "normal"
     const val STROKE_THICK = "thick"
@@ -32,41 +34,12 @@ object HitBoxSettings {
 
     val COLORS = listOf(COLOR_GREEN, COLOR_YELLOW, COLOR_CYAN, COLOR_RED, COLOR_ORANGE, COLOR_WHITE)
     val STYLES = listOf(STYLE_CORNERS, STYLE_FULL)
-    val STROKES = listOf(STROKE_THIN, STROKE_NORMAL, STROKE_THICK)
+    val STROKES = listOf(STROKE_EXTRA_THIN, STROKE_THIN, STROKE_NORMAL, STROKE_THICK)
     val LABELS = listOf(LABEL_BOX, LABEL_NAME, LABEL_NAME_PCT)
     val CONFIDENCES = listOf(35, 50, 65, 80)
     val CATEGORIES = listOf(CATEGORY_ALL, CATEGORY_PEOPLE, CATEGORY_VEHICLES, CATEGORY_ANIMALS)
     val MAX_BOXES = listOf(3, 5, 10)
     val FPS = listOf(FPS_ECO, FPS_NORMAL, FPS_SMOOTH)
-
-    private val PEOPLE = setOf("person")
-    private val VEHICLES = setOf(
-        "bicycle", "car", "motorcycle", "airplane", "bus", "train", "truck", "boat",
-    )
-    private val ANIMALS = setOf(
-        "bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe",
-    )
-    private val DUTCH_TO_ENGLISH = mapOf(
-        "persoon" to "person",
-        "fiets" to "bicycle",
-        "auto" to "car",
-        "motor" to "motorcycle",
-        "vliegtuig" to "airplane",
-        "bus" to "bus",
-        "trein" to "train",
-        "vrachtwagen" to "truck",
-        "boot" to "boat",
-        "vogel" to "bird",
-        "kat" to "cat",
-        "hond" to "dog",
-        "paard" to "horse",
-        "schaap" to "sheep",
-        "koe" to "cow",
-        "olifant" to "elephant",
-        "beer" to "bear",
-        "zebra" to "zebra",
-        "giraffe" to "giraffe",
-    )
 
     fun sanitize(settings: AppSettings): AppSettings = settings.copy(
         hitBoxColor = settings.hitBoxColor.takeIf { it in COLORS } ?: COLOR_GREEN,
@@ -74,7 +47,7 @@ object HitBoxSettings {
         hitBoxStroke = settings.hitBoxStroke.takeIf { it in STROKES } ?: STROKE_NORMAL,
         hitBoxLabelMode = settings.hitBoxLabelMode.takeIf { it in LABELS } ?: LABEL_NAME_PCT,
         hitBoxConfidencePct = settings.hitBoxConfidencePct.takeIf { it in CONFIDENCES } ?: 50,
-        hitBoxCategory = settings.hitBoxCategory.takeIf { it in CATEGORIES } ?: CATEGORY_ALL,
+        hitBoxCategory = HitBoxCategories.sanitize(settings.hitBoxCategory),
         hitBoxMaxBoxes = settings.hitBoxMaxBoxes.takeIf { it in MAX_BOXES } ?: 5,
         hitBoxFps = settings.hitBoxFps.takeIf { it in FPS } ?: FPS_NORMAL,
         hitBoxModel = nl.xiro.xplorerv.vision.HitBoxModel.fromStorage(settings.hitBoxModel).storageValue,
@@ -104,12 +77,14 @@ object HitBoxSettings {
     }
 
     fun strokeDp(id: String): Float = when (id) {
+        STROKE_EXTRA_THIN -> 1f
         STROKE_THIN -> 1.5f
         STROKE_THICK -> 4f
         else -> 2.5f
     }
 
     fun strokeName(id: String, dutch: Boolean): String = when (id) {
+        STROKE_EXTRA_THIN -> if (dutch) "Extra dun (1 dp)" else "Extra thin (1 dp)"
         STROKE_THIN -> if (dutch) "Dun (1.5 dp)" else "Thin (1.5 dp)"
         STROKE_THICK -> if (dutch) "Dik (4 dp)" else "Thick (4 dp)"
         else -> if (dutch) "Normaal (2.5 dp)" else "Normal (2.5 dp)"
@@ -121,12 +96,7 @@ object HitBoxSettings {
         else -> if (dutch) "Naam + %" else "Name + %"
     }
 
-    fun categoryName(id: String, dutch: Boolean): String = when (id) {
-        CATEGORY_PEOPLE -> if (dutch) "Personen" else "People"
-        CATEGORY_VEHICLES -> if (dutch) "Voertuigen" else "Vehicles"
-        CATEGORY_ANIMALS -> if (dutch) "Dieren" else "Animals"
-        else -> if (dutch) "Alles" else "All"
-    }
+    fun categoryName(id: String, dutch: Boolean): String = HitBoxCategories.summary(id, dutch)
 
     fun fpsName(id: String, dutch: Boolean): String = when (id) {
         FPS_ECO -> if (dutch) "Zuinig (~2 fps)" else "Eco (~2 fps)"
@@ -145,24 +115,19 @@ object HitBoxSettings {
     fun summary(settings: AppSettings, dutch: Boolean): String {
         if (!settings.detectionEnabled) return if (dutch) "Uit" else "Off"
         val on = if (dutch) "Aan" else "On"
-        return "$on · ${colorName(settings.hitBoxColor, dutch)} · ${settings.hitBoxConfidencePct}% · ${categoryName(settings.hitBoxCategory, dutch)}"
+        return "$on · ${colorName(settings.hitBoxColor, dutch)} · ${settings.hitBoxConfidencePct}% · ${HitBoxCategories.summary(settings.hitBoxCategory, dutch)}"
     }
 
-    fun canonicalEnglishLabel(raw: String?): String {
-        val key = raw?.trim()?.lowercase().orEmpty()
-        if (key.isEmpty()) return ""
-        DUTCH_TO_ENGLISH[key]?.let { return it }
-        return key
-    }
+    fun canonicalEnglishLabel(raw: String?): String = DutchCocoLabels.canonical(raw)
 
     fun matchesCategory(englishLabel: String?, category: String): Boolean {
         val key = canonicalEnglishLabel(englishLabel)
-        return when (category) {
-            CATEGORY_PEOPLE -> key in PEOPLE
-            CATEGORY_VEHICLES -> key in VEHICLES
-            CATEGORY_ANIMALS -> key in ANIMALS
-            else -> true
-        }
+        return HitBoxCategories.matches(key, category)
+    }
+
+    fun hysteresisFloor(confidencePct: Int): Float {
+        val threshold = scoreThreshold(confidencePct)
+        return (threshold - HitBoxTracker.HYSTERESIS).coerceAtLeast(HitBoxTracker.MIN_HYSTERESIS)
     }
 
     fun apply(boxes: List<DetectionBox>, settings: AppSettings): List<DetectionBox> {
@@ -182,14 +147,38 @@ object HitBoxSettings {
             .take(settings.hitBoxMaxBoxes.coerceIn(1, 10))
     }
 
-    fun overlayLabel(box: DetectionBox, mode: String): String? = when (mode) {
-        LABEL_BOX -> null
-        LABEL_NAME -> box.labelNl
-        else -> "${box.labelNl} ${(box.score.coerceIn(0f, 1f) * 100f).toInt()}%"
+    fun prepareForTracker(boxes: List<DetectionBox>, settings: AppSettings): List<DetectionBox> {
+        val floor = hysteresisFloor(settings.hitBoxConfidencePct)
+        val filtered = boxes
+            .asSequence()
+            .filter { it.score + 1e-4f >= floor }
+            .filter {
+                matchesCategory(
+                    it.englishLabel.ifBlank { it.labelNl },
+                    settings.hitBoxCategory,
+                )
+            }
+            .sortedByDescending { it.score }
+            .toList()
+        return HitBoxNms.suppress(filtered)
+    }
+
+    fun limitBoxes(boxes: List<DetectionBox>, settings: AppSettings): List<DetectionBox> {
+        return boxes.sortedByDescending { it.score }.take(settings.hitBoxMaxBoxes.coerceIn(1, 10))
+    }
+
+    fun overlayLabel(box: DetectionBox, mode: String, dutch: Boolean = nl.xiro.xplorerv.data.UiLanguage.dutch): String? {
+        val name = DutchCocoLabels.label(box.englishLabel.ifBlank { box.labelNl }, dutch)
+        return when (mode) {
+            LABEL_BOX -> null
+            LABEL_NAME -> name
+            else -> "$name ${(box.score.coerceIn(0f, 1f) * 100f).toInt()}%"
+        }
     }
 
     fun isHighlighted(box: DetectionBox, highlighted: DetectionBox?): Boolean {
         if (highlighted == null) return false
+        if (box.trackId != 0 && highlighted.trackId != 0) return box.trackId == highlighted.trackId
         return box.left == highlighted.left &&
             box.top == highlighted.top &&
             box.right == highlighted.right &&
@@ -209,20 +198,21 @@ object HitBoxSettings {
     }
 
     fun trackHighlight(previous: DetectionBox, boxes: List<DetectionBox>): DetectionBox? {
-        val same = boxes.filter {
-            it.englishLabel == previous.englishLabel || it.labelNl == previous.labelNl
-        }
-        val pool = same.ifEmpty { boxes }
-        if (pool.isEmpty()) return null
-        val pcx = (previous.left + previous.right) / 2f
-        val pcy = (previous.top + previous.bottom) / 2f
-        return pool.minByOrNull { box ->
-            val cx = (box.left + box.right) / 2f
-            val cy = (box.top + box.bottom) / 2f
-            val dx = cx - pcx
-            val dy = cy - pcy
-            dx * dx + dy * dy
-        }
+        if (previous.trackId == 0) return null
+        return boxes.firstOrNull { it.trackId == previous.trackId }
+    }
+
+    fun followLockedHighlight(
+        previous: DetectionBox,
+        boxes: List<DetectionBox>,
+        lastSeenMs: Long,
+        nowMs: Long,
+        graceMs: Long = HIGHLIGHT_GRACE_MS,
+    ): Pair<DetectionBox?, Long> {
+        val followed = trackHighlight(previous, boxes)
+        if (followed != null) return followed to nowMs
+        if (nowMs - lastSeenMs <= graceMs) return previous to lastSeenMs
+        return null to 0L
     }
 }
 

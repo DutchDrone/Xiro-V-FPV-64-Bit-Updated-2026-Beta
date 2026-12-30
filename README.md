@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/DutchDrone/Xiro-V-FPV-64-Bit-Updated-2026-Beta)](https://github.com/DutchDrone/Xiro-V-FPV-64-Bit-Updated-2026-Beta/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**XIRO V Companion** is an unofficial, open-source 64-bit (arm64-v8a) Android FPV and camera companion for the **XIRO Xplorer V**. It is for modern phones where the original 32-bit XIRO app no longer installs — that app had a good run, and then Android stopped inviting it in. The companion shows live camera video, camera and SD controls, optional on-device HitBox detection, voice alerts, and read-only flight telemetry. GPS and Home stay masked by default. There is no account and no cloud. This is a **beta**: source on `main` is **v1.5.31** (`versionCode` 37), and that build has not been re-tested on the owner's phone. **Test on a real drone at your own risk.**
+**XIRO V Companion** is an unofficial, open-source 64-bit (arm64-v8a) Android FPV and camera companion for the **XIRO Xplorer V**. It is for modern phones where the original 32-bit XIRO app no longer installs — that app had a good run, and then Android stopped inviting it in. The companion shows live camera video, camera and SD controls, optional on-device HitBox detection, voice alerts, and read-only flight telemetry. GPS and Home stay masked by default. There is no account and no cloud. This is a **beta**: source on `main` is **v1.5.32** (`versionCode` 38), and that build has not been re-tested on the owner's phone. **Test on a real drone at your own risk.**
 
 ## Contents
 

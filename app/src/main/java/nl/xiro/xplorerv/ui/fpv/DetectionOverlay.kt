@@ -77,7 +77,7 @@ fun DetectionOverlay(
                 drawLine(boxColor, Offset(cx - arm, cy), Offset(cx + arm, cy), 1.5.dp.toPx())
                 drawLine(boxColor, Offset(cx, cy - arm), Offset(cx, cy + arm), 1.5.dp.toPx())
             }
-            val label = HitBoxSettings.overlayLabel(box, labelMode) ?: return@forEach
+            val label = HitBoxSettings.overlayLabel(box, labelMode, nl.xiro.xplorerv.data.UiLanguage.dutch) ?: return@forEach
             val labelWidth = paint.measureText(label)
             val placed = DetectionOverlayMath.placeLabel(
                 boxLeft = mapped.left,
@@ -98,6 +98,52 @@ fun DetectionOverlay(
                 paint,
             )
         }
+    }
+}
+
+@Composable
+fun HitBoxSteerArrowOverlay(
+    highlighted: DetectionBox?,
+    colorArgb: Long,
+) {
+    val direction = nl.xiro.xplorerv.vision.HitBoxSteerArrow.directionFor(highlighted) ?: return
+    val accent = Color(colorArgb).copy(alpha = 0.55f)
+    Canvas(
+        Modifier
+            .fillMaxSize()
+            .testTag("fpv-steer-arrow"),
+    ) {
+        val inset = 18.dp.toPx()
+        val arm = 14.dp.toPx()
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val tip: Offset
+        val left: Offset
+        val right: Offset
+        when (direction) {
+            nl.xiro.xplorerv.vision.HitBoxSteerArrow.Direction.LEFT -> {
+                tip = Offset(inset, cy)
+                left = Offset(inset + arm, cy - arm)
+                right = Offset(inset + arm, cy + arm)
+            }
+            nl.xiro.xplorerv.vision.HitBoxSteerArrow.Direction.RIGHT -> {
+                tip = Offset(size.width - inset, cy)
+                left = Offset(size.width - inset - arm, cy - arm)
+                right = Offset(size.width - inset - arm, cy + arm)
+            }
+            nl.xiro.xplorerv.vision.HitBoxSteerArrow.Direction.UP -> {
+                tip = Offset(cx, inset)
+                left = Offset(cx - arm, inset + arm)
+                right = Offset(cx + arm, inset + arm)
+            }
+            nl.xiro.xplorerv.vision.HitBoxSteerArrow.Direction.DOWN -> {
+                tip = Offset(cx, size.height - inset)
+                left = Offset(cx - arm, size.height - inset - arm)
+                right = Offset(cx + arm, size.height - inset - arm)
+            }
+        }
+        drawLine(accent, tip, left, 3.dp.toPx())
+        drawLine(accent, tip, right, 3.dp.toPx())
     }
 }
 

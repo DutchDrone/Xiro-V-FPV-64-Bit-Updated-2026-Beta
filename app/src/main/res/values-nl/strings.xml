@@ -628,7 +628,10 @@
     <string name="hitbox_model">Model</string>
     <string name="hitbox_person_alert">Melding bij persoon</string>
     <string name="hitbox_tap_highlight">Tik om te markeren</string>
+    <string name="hitbox_steer_arrow">Richtingspijl</string>
     <string name="hitbox_preview">Live voorbeeld</string>
+    <string name="opt_stream_alert_beep">Waarschuwingstoon</string>
+    <string name="opt_stream_alert_vibrate">Trillen</string>
     <string name="gallery_format_sd">Formatteer SD</string>
     <string name="gallery_format_title">MicroSD-kaart formatteren?</string>
     <string name="gallery_format_body">Alle foto’s en video’s op de microSD-kaart worden permanent gewist. Dit gebruikt cmd=3010&amp;par=1 en formatteert nooit intern flash. Stop eerst de opname.</string>

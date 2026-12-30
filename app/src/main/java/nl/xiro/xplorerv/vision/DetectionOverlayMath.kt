@@ -10,6 +10,7 @@ data class DetectionBox(
     val englishLabel: String = "",
     val alpha: Float = 1f,
     val held: Boolean = false,
+    val trackId: Int = 0,
 )
 
 data class MappedBox(

@@ -55,6 +55,8 @@ data class RtspUiState(
     val timeToFirstFrameMs: Long? = null,
     val recoveryDurationMs: Long? = null,
     val lastFrameAt: Long = 0L,
+    val lastRenderedFrameAt: Long = 0L,
+    val intentionalStop: Boolean = false,
     val frozen: Boolean = false,
     val provenTransportTried: String? = null,
     val sdpAsKbps: Int? = null,
@@ -86,6 +88,7 @@ class RtspSessionHolder(
     private var frameTimeCount = 0
     private var frameTimeIndex = 0
     @Volatile private var lastFrameAtMs = 0L
+    @Volatile private var lastRenderedFrameAtMs = 0L
     private var lastSampleAtMs = 0L
     private var lastSampleBytes = 0L
     private var lastDecoderCount = 0
@@ -135,6 +138,7 @@ class RtspSessionHolder(
             bindSurfaceLocked()
             _ui.value = _ui.value.copy(
                 running = true,
+                intentionalStop = false,
                 surfaceAttached = textureView != null,
                 surfaceWidth = textureView?.width ?: _ui.value.surfaceWidth,
                 surfaceHeight = textureView?.height ?: _ui.value.surfaceHeight,
@@ -168,11 +172,13 @@ class RtspSessionHolder(
                     bufferingSince = 0L,
                     createCount = _ui.value.createCount + 1,
                     running = true,
+                    intentionalStop = false,
                     surfaceAttached = textureView != null,
                     forceTcpFallback = forceTcp,
                     rtpTransport = rtp,
                     startedAt = now,
                     firstFrameRendered = false,
+                    lastFrameAt = 0L,
                     surfaceWidth = textureView?.width ?: 0,
                     surfaceHeight = textureView?.height ?: 0,
                     frozen = false,
@@ -324,6 +330,7 @@ class RtspSessionHolder(
                 bufferingSince = 0L,
                 createCount = _ui.value.createCount + 1,
                 running = true,
+                intentionalStop = false,
                 surfaceAttached = textureView != null,
                 forceTcpFallback = forceTcp || (transport == RtspTransport.AUTO && useTcp && provenTransport == "TCP"),
                 firstFrameRendered = false,
@@ -350,8 +357,13 @@ class RtspSessionHolder(
         }
     }
 
+    fun lastRenderedFrameAt(): Long = lastRenderedFrameAtMs
+
     @Synchronized
-    fun stopRelease() {
+    fun stopRelease(intentional: Boolean = false) {
+        if (intentional) {
+            lastRenderedFrameAtMs = 0L
+        }
         if (robolectricSession) {
             robolectricSession = false
             _ui.value = _ui.value.copy(
@@ -361,6 +373,10 @@ class RtspSessionHolder(
                 surfaceAttached = false,
                 firstFrameRendered = false,
                 frozen = false,
+                lastFrameAt = 0L,
+                lastRenderedFrameAt = if (intentional) 0L else lastRenderedFrameAtMs,
+                intentionalStop = intentional,
+                wasLive = if (intentional) false else _ui.value.wasLive,
                 videoWidth = null,
                 videoHeight = null,
                 videoFps = null,
@@ -375,6 +391,11 @@ class RtspSessionHolder(
                 running = false,
                 playerState = FpvHudFormat.PLAYER_IDLE,
                 frozen = false,
+                lastFrameAt = 0L,
+                lastRenderedFrameAt = if (intentional) 0L else lastRenderedFrameAtMs,
+                intentionalStop = intentional,
+                wasLive = if (intentional) false else _ui.value.wasLive,
+                firstFrameRendered = if (intentional) false else _ui.value.firstFrameRendered,
                 videoWidth = null,
                 videoHeight = null,
                 videoFps = null,
@@ -394,6 +415,9 @@ class RtspSessionHolder(
         analytics = null
         transientErrorSince = 0L
         lastFrameAtMs = 0L
+        if (intentional) {
+            lastRenderedFrameAtMs = 0L
+        }
         frameTimeCount = 0
         frameTimeIndex = 0
         lastSampleAtMs = 0L
@@ -409,6 +433,9 @@ class RtspSessionHolder(
             firstFrameRendered = false,
             frozen = false,
             lastFrameAt = 0L,
+            lastRenderedFrameAt = if (intentional) 0L else lastRenderedFrameAtMs,
+            intentionalStop = intentional,
+            wasLive = if (intentional) false else _ui.value.wasLive,
             measuredFps = null,
             measuredBytesPerSec = null,
             videoWidth = null,
@@ -452,6 +479,12 @@ class RtspSessionHolder(
     fun noteRenderedFrame() {
         val now = Clocks.elapsedRealtime()
         lastFrameAtMs = now
+        lastRenderedFrameAtMs = now
+        _ui.value = _ui.value.copy(
+            lastFrameAt = now,
+            lastRenderedFrameAt = now,
+            intentionalStop = false,
+        )
         frameTimes[frameTimeIndex] = now
         frameTimeIndex = (frameTimeIndex + 1) % frameTimes.size
         if (frameTimeCount < frameTimes.size) frameTimeCount += 1
@@ -496,6 +529,7 @@ class RtspSessionHolder(
         val measuredBytes = sampledBytes ?: _ui.value.measuredBytesPerSec
         val p95 = p95IntervalMs()
         val last = lastFrameAtMs
+        val keptRenderedAt = lastRenderedFrameAtMs
         val current = _ui.value
         val gap = if (last > 0L) now - last else 0L
         var stallCount = current.stallCount
@@ -520,6 +554,7 @@ class RtspSessionHolder(
             droppedFrames = dropped,
             measuredBytesPerSec = measuredBytes,
             lastFrameAt = last,
+            lastRenderedFrameAt = keptRenderedAt,
             frozen = if (recovered) false else current.frozen,
             playerState = if (recovered) FpvHudFormat.PLAYER_LIVE else current.playerState,
             playerError = if (recovered) null else current.playerError,
@@ -687,6 +722,7 @@ class RtspSessionHolder(
             LinkEventLog.record("rtsp", "reconnect", "RTSP weer Live na ${current.reconnectAttempt} poging(en)")
         }
         lastFrameAtMs = now
+        lastRenderedFrameAtMs = now
         _ui.value = current.copy(
             firstFrameRendered = true,
             playerError = null,
@@ -695,6 +731,8 @@ class RtspSessionHolder(
             reconnectAttempt = 0,
             frozen = false,
             lastFrameAt = now,
+            lastRenderedFrameAt = now,
+            intentionalStop = false,
             timeToFirstFrameMs = ttff ?: current.timeToFirstFrameMs,
             recoveryDurationMs = recovery,
         )

@@ -1,8 +1,25 @@
 # XIRO V Companion: Changelog (fixed issues since v1.5.25)
 
-Covers v1.5.26 → v1.5.31. Every fix has a dedicated regression test. Safety rules did not change in any release: SD format only via `cmd=3010&par=1`, `cmd=3003`/`3004` never sent, 0 application bytes to flight-controller ports (6660/6662/6666/6800/7088), no firmware upload, GPS and Home masked by default.
+Covers v1.5.26 → v1.5.32. Every fix has a dedicated regression test. Safety rules did not change in any release: SD format only via `cmd=3010&par=1`, `cmd=3003`/`3004` never sent, 0 application bytes to flight-controller ports (6660/6662/6666/6800/7088), no firmware upload, GPS and Home masked by default.
 
 ---
+
+## v1.5.32
+
+HitBox and stream/signal warnings on top of v1.5.31. Streaming and reconnect behavior are unchanged.
+
+- HitBox categories are multi-select groups over the 80 COCO labels: People, Vehicles, Air & water, Animals, Street, Sport, Belongings, Other. Default is all on. Old `people` / `animals` / `vehicles` values migrate. An empty selection falls back to all.
+- Overlay labels use Dutch names when the app is Dutch, English otherwise.
+- Extra thin (1 dp) stroke is the first line-width option. Default stays Normal 2.5 dp.
+- Tracker holds unmatched boxes 600 ms, smooths with alpha 0.50, keeps stable track ids, and uses score hysteresis for established tracks.
+- Direction arrow is visual only: when a highlighted box sits outside the central 15% deadzone, a small edge arrow points toward it. Default on. Never sends a command.
+- FPV shows a thin top banner: yellow after 1 s without a new frame, red after 2 s or link-critical loss, green for 2 s after recovery. No banner before the first live frame.
+- Red loss plays one beep and one short vibration, plus the voice phrase. Yellow and recovery speak once. Cooldown 20 s per level, re-armed only after recovery. Beep and vibration have Options toggles, default on.
+- HitBox person speech now respects Voice alerts and the person-alert toggle.
+- Stream warnings stay silent on intentional RTSP stops (background, record start/stop, SD download) and do not say `Beeld hersteld` afterwards.
+- After live video, a restart that has not rendered a new frame stays lost. The gap is measured from the last real frame, kept across `stopRelease()` / `start()`. `Beeld hersteld` plays only after a new rendered frame.
+- The alert observer reads the frame timestamp directly and ticks every 200 ms.
+- A tap locks the HitBox highlight on that track until tapped again, tapped elsewhere, or the track is gone for more than 600 ms.
 
 ## v1.5.31
 

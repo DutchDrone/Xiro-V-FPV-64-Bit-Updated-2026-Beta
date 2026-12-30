@@ -1,7 +1,7 @@
 package nl.xiro.xplorerv.vision
 
 object DutchCocoLabels {
-    private val MAP = mapOf(
+    private val DUTCH = mapOf(
         "person" to "persoon",
         "bicycle" to "fiets",
         "car" to "auto",
@@ -11,6 +11,11 @@ object DutchCocoLabels {
         "train" to "trein",
         "truck" to "vrachtwagen",
         "boat" to "boot",
+        "traffic light" to "verkeerslicht",
+        "fire hydrant" to "brandkraan",
+        "stop sign" to "stopbord",
+        "parking meter" to "parkeermeter",
+        "bench" to "bankje",
         "bird" to "vogel",
         "cat" to "kat",
         "dog" to "hond",
@@ -79,16 +84,33 @@ object DutchCocoLabels {
         "toothbrush" to "tandenborstel",
     )
 
+    private val ENGLISH = HitBoxCategories.MODEL_LABELS.associateWith { it }
+
     fun dutch(english: String?): String = label(english, dutch = true)
 
-    fun label(english: String?, dutch: Boolean = nl.xiro.xplorerv.data.UiLanguage.dutch): String {
-        val key = english?.trim()?.lowercase().orEmpty()
+    fun english(raw: String?): String {
+        val key = canonical(raw)
         if (key.isEmpty()) return "object"
-        return if (dutch) MAP[key] ?: key else key
+        return ENGLISH[key] ?: key
+    }
+
+    fun label(english: String?, dutch: Boolean = nl.xiro.xplorerv.data.UiLanguage.dutch): String {
+        val key = canonical(english)
+        if (key.isEmpty()) return "object"
+        return if (dutch) DUTCH[key] ?: key else ENGLISH[key] ?: key
     }
 
     fun overlayLabel(english: String?, score: Float, dutch: Boolean = nl.xiro.xplorerv.data.UiLanguage.dutch): String {
         val pct = (score.coerceIn(0f, 1f) * 100f).toInt()
         return "${label(english, dutch)} $pct%"
     }
+
+    fun canonical(raw: String?): String {
+        val key = raw?.trim()?.lowercase().orEmpty()
+        if (key.isEmpty()) return ""
+        DUTCH.entries.firstOrNull { it.value == key }?.let { return it.key }
+        return key
+    }
+
+    fun dutchNames(): Map<String, String> = DUTCH
 }

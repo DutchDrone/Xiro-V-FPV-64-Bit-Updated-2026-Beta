@@ -10,6 +10,7 @@ import nl.xiro.xplorerv.telemetry.Udp6800LiveSnapshot
 import nl.xiro.xplorerv.telemetry.XiroTelemetryDecoder
 import nl.xiro.xplorerv.ui.fpv.FpvUiState
 import nl.xiro.xplorerv.ui.fpv.FpvViewModel
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -30,6 +31,11 @@ class BatterySessionRegressionTest {
         app.batteryAlerts.resetSession()
         app.voiceAlerts.resetSession()
         idle()
+    }
+
+    @After
+    fun tearDown() {
+        app.udp6800Listener.stop()
     }
 
     @Test

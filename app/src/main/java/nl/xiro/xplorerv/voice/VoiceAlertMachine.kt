@@ -1,5 +1,7 @@
 package nl.xiro.xplorerv.voice
 
+import nl.xiro.xplorerv.telemetry.BatteryThresholds
+
 enum class VoiceCategory { GPS, LINK, BATTERY, SD, CAMERA }
 
 data class VoiceUtterance(
@@ -44,6 +46,9 @@ class VoiceAlertMachine(
     private var lastGps: GpsLevel = GpsLevel.UNKNOWN
     private var lastLink: LinkLevel = LinkLevel.UNKNOWN
     private var lastBatteryBand: Int? = null
+    private var firedBattery30 = false
+    private var firedBattery20 = false
+    private var firedBattery15 = false
     private var firedBattery10 = false
     private var lastSpokenBatterySeverity = 0
     private var lastSd: SdLevel = SdLevel.UNKNOWN
@@ -56,6 +61,9 @@ class VoiceAlertMachine(
         lastGps = GpsLevel.UNKNOWN
         lastLink = LinkLevel.UNKNOWN
         lastBatteryBand = null
+        firedBattery30 = false
+        firedBattery20 = false
+        firedBattery15 = false
         firedBattery10 = false
         lastSpokenBatterySeverity = 0
         lastSd = SdLevel.UNKNOWN
@@ -146,23 +154,32 @@ class VoiceAlertMachine(
         if (!sample.batteryFresh) return null
         val pct = sample.batteryPct ?: return null
         if (pct !in 0..100) return null
+        rearmBatteryLevels(pct)
         val previous = lastBatteryBand
         lastBatteryBand = pct
-        if (pct > 35) firedBattery10 = false
         if (previous == null) return null
         val phrase = when {
-            previous > 10 && pct <= 10 && !firedBattery10 -> {
-                firedBattery10 = true
+            !firedBattery10 && previous > BatteryThresholds.VOICE_CRITICAL &&
+                pct <= BatteryThresholds.VOICE_CRITICAL -> {
+                markBatteryFiredThrough(BatteryThresholds.VOICE_CRITICAL)
                 if (sample.dutch) "Let op, accu kritiek" else "Warning, battery critical"
             }
-            previous > 15 && pct <= 15 -> if (sample.dutch) "Let op, accu kritiek" else "Warning, battery critical"
-            previous > 20 && pct <= 20 -> if (sample.dutch) "Accu 20 procent" else "Battery 20 percent"
-            previous > 30 && pct <= 30 -> if (sample.dutch) "Accu 30 procent" else "Battery 30 percent"
+            !firedBattery15 && previous > BatteryThresholds.VOICE_SEVERE &&
+                pct <= BatteryThresholds.VOICE_SEVERE -> {
+                markBatteryFiredThrough(BatteryThresholds.VOICE_SEVERE)
+                if (sample.dutch) "Let op, accu kritiek" else "Warning, battery critical"
+            }
+            !firedBattery20 && previous > BatteryThresholds.CRITICAL &&
+                pct <= BatteryThresholds.CRITICAL -> {
+                markBatteryFiredThrough(BatteryThresholds.CRITICAL)
+                if (sample.dutch) "Accu 20 procent" else "Battery 20 percent"
+            }
+            !firedBattery30 && previous > BatteryThresholds.WARN &&
+                pct <= BatteryThresholds.WARN -> {
+                markBatteryFiredThrough(BatteryThresholds.WARN)
+                if (sample.dutch) "Accu 30 procent" else "Battery 30 percent"
+            }
             else -> return null
-        }
-        if (pct > 30) {
-            lastSpokenAt.remove(VoiceCategory.BATTERY)
-            lastSpokenBatterySeverity = 0
         }
         val severity = batterySeverity(pct)
         val last = lastSpokenAt[VoiceCategory.BATTERY]
@@ -173,11 +190,35 @@ class VoiceAlertMachine(
         return VoiceUtterance(VoiceCategory.BATTERY, phrase)
     }
 
+    private fun rearmBatteryLevels(pct: Int) {
+        val hysteresis = BatteryThresholds.HYSTERESIS_PCT
+        if (pct > BatteryThresholds.SWAP_REARM_ABOVE) {
+            firedBattery30 = false
+            firedBattery20 = false
+            firedBattery15 = false
+            firedBattery10 = false
+            lastSpokenAt.remove(VoiceCategory.BATTERY)
+            lastSpokenBatterySeverity = 0
+            return
+        }
+        if (pct > BatteryThresholds.WARN + hysteresis) firedBattery30 = false
+        if (pct > BatteryThresholds.CRITICAL + hysteresis) firedBattery20 = false
+        if (pct > BatteryThresholds.VOICE_SEVERE + hysteresis) firedBattery15 = false
+        if (pct > BatteryThresholds.VOICE_CRITICAL + hysteresis) firedBattery10 = false
+    }
+
+    private fun markBatteryFiredThrough(level: Int) {
+        if (level <= BatteryThresholds.WARN) firedBattery30 = true
+        if (level <= BatteryThresholds.CRITICAL) firedBattery20 = true
+        if (level <= BatteryThresholds.VOICE_SEVERE) firedBattery15 = true
+        if (level <= BatteryThresholds.VOICE_CRITICAL) firedBattery10 = true
+    }
+
     private fun batterySeverity(pct: Int): Int = when {
-        pct <= 10 -> 4
-        pct <= 15 -> 3
-        pct <= 20 -> 2
-        pct <= 30 -> 1
+        pct <= BatteryThresholds.VOICE_CRITICAL -> 4
+        pct <= BatteryThresholds.VOICE_SEVERE -> 3
+        pct <= BatteryThresholds.CRITICAL -> 2
+        pct <= BatteryThresholds.WARN -> 1
         else -> 0
     }
 

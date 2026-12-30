@@ -1,82 +1,72 @@
-WARNING!! THIS APP NEEDS SOME GOOD TESTING BEFORE YOU FLY! MAYBE IT WORKS FINE, OR NOT! PLEASE BE SAFE! 
+# XIRO V Companion
 
+XIRO V Companion is an open-source 64-bit (arm64-v8a) Android FPV and camera companion for the **XIRO Xplorer V**. It is unofficial and not affiliated with XIRO.
 
-This is my first ever app created with AI. I am no coder or anything, just wanted to bring my drone back to life and share it with my drone friends!!! It must/can have issues or errors, but i have tested it on my phone and seemed to work in my living room without gps. I will very slowly make updates unless someone else likes to finish the job properly! distance and speed not tested for sure.
+The original XIRO Xplore app is 32-bit and does not install on modern Android phones. This companion talks to the drone’s Novatek NT96655 camera over the XIRO Wi-Fi / Range Extender network and shows live RTSP video, camera and SD controls, and passive flight telemetry. Flight and gimbal stay with the physical RC controller.
 
-:D Enjoy
+This repository is the source for **v1.5.30** (`versionCode` 36), package `nl.xiro.xplorerv`. The UI is available in Dutch and English. Minimum Android version: 8.0 (API 26).
 
+## Download
 
+Get the latest APK from [GitHub Releases](https://github.com/DutchDrone/Xiro-V-FPV-64-Bit-Updated-2026-Beta/releases/latest).
 
+Install notes:
 
-[XIRO-V-Companion-README.txt](https://github.com/user-attachments/files/36850343/XIRO-V-Companion-README.txt)
-# XIRO V Companion (64-bit Android)
+- The APK is **arm64-v8a** only.
+- Requires Android 8.0 (API 26) or newer.
+- Connect the phone to the **Range Extender** Wi-Fi, not a leftover drone or camera SSID.
+- Newer builds install over earlier ones when they share the same signing certificate.
 
-A modern, open-source 64-bit (arm64-v8a) Android FPV, camera, and telemetry companion app for the XIRO Xplorer V drone (Novatek NT96655 camera + UI2600 Wi-Fi Range Extender). Built from scratch to replace the discontinued 32-bit stock XIRO Xplore app on modern Android phones (including 16 KB page-size devices).
+This is a **beta**. v1.5.30 has not been flight-tested after the live-edge catch-up removal. **Test on a real drone at your own risk.**
 
-## Why This Exists
+## Features
 
-The original XIRO Xplore APK is 32-bit-only and refuses to install or run on modern Android devices. XIRO V Companion brings the Xplorer V back to life with low-latency FPV, full Novatek camera control, passive flight telemetry, on-device object detection, and SD card management—while keeping flight safety strictly with the physical RC controller.
+- **Live FPV.** RTSP from the camera (`rtsp://192.168.1.254:554`), Auto (UDP-first) / UDP / TCP transport, stream presets, and live-stream bitrate via `cmd=2014` only. Playback stays at 1.0x; the app does not seek the live RTSP session.
+- **Wi-Fi tuning.** Low-latency Wi-Fi lock, network bind, and a live RSSI / link-speed / channel radar. The drone is confirmed only when the camera answers read-only `cmd=3012` with a genuine Novatek/XIRO firmware identity.
+- **Camera control.** Record, photo, zoom, EV, HDR, ISO, white balance, sharpness, metering, anti-flicker, and date/time sync on the Novatek HTTP API (`192.168.1.254:80`).
+- **Passive telemetry.** UDP `:6800` flight-state frames (battery, satellites, GPS lock, heading, speed, flight status) plus a listen-only view of FC TCP ports. GPS and Home are masked by default.
+- **HitBox.** Optional on-device object detection (EfficientDet-Lite0 / Lite2). Off by default.
+- **SD manager.** File list, thumbnails, resumable downloads, and microSD formatting.
+- **Simple / Advanced mode** and a one-tap diagnostic export (GPS-redacted).
 
-## Key Features
+Default addresses: camera `192.168.1.254`, flight controller `192.168.2.254`.
 
-- Low-Latency FPV (rtsp://192.168.1.254/xxxx.mov)
-  - Auto (UDP-first), Pure UDP, and TCP RTSP transport modes.
-  - Stream presets (Auto, Range 640x360 @ 1.5 Mbps, Balanced 3.0 Mbps, Sharp 1280x720 @ 4.5 Mbps) plus a custom live-stream bitrate slider (0.5-6.0 Mbps, cmd=2014 only—never alters SD recording quality).
-  - Real live fps, kbps, SDP b=AS: readout, and adjustable live-edge catch-up threshold (200-1500 ms).
-- Wi-Fi Tuning (Advanced Mode)
-  - Android WIFI_MODE_FULL_LOW_LATENCY lock + process network pinning so Android never falls back to cellular or sleeps the Wi-Fi radio.
-  - Live Wi-Fi radar (dBm, link speed Mbps, 2.4 GHz channel) with optional HUD badge.
-- Full Novatek NT96655 Camera Control (192.168.1.254:80)
-  - Video record start/stop, photo shutter (cmd=1001, recording snapshot cmd=2017), digital zoom (cmd=2031), EV (2005), HDR (2004), ISO (2030), WB, sharpness, metering, anti-flicker, and automatic date/time sync (3005/3006).
-- Passive UDP :6800 Telemetry HUD
-  - Decodes live 98-byte ~5 Hz checksum-verified frames: battery %, satellite count, GPS lock, compass/heading, speed, and flight status—with 30% / <=20% blinking battery alerts and calm voice alerts.
-  - Privacy by default: GPS coordinates and Home position are masked on screen and redacted in exports (gpsMasked = true, gpsRedacted = true).
-- HitBox (On-Device Object Detection)
-  - Bundled EfficientDet-Lite0 (fast) and EfficientDet-Lite2 (accurate) TFLite models with customizable box colors, tap-to-highlight, and orientation-aware HUD.
-- SD Card Manager
-  - Streaming XML file browser (cmd=3015), thumbnails (4001/4002), resumable fast downloads (Range + ETag/Last-Modified validation), and safe microSD formatting.
-- Simple / Advanced Mode + All-in-One Diagnostics
-  - First-launch Simple / Advanced picker (full English & Dutch UI).
-  - One-tap Copy All / Share All debug bundle (settings, Wi-Fi radar, camera readbacks, HTTP/RTSP events, GPS-redacted UDP :6800 telemetry, and passive TCP stats) + passive capture toggle.
+## Safety and privacy
 
-## Architecture & Network Map
+- GPS coordinates and Home position are **masked by default** on screen and redacted in exports.
+- **No firmware files are included**, and the app never flashes firmware.
+- SD format is **microSD only** (`cmd=3010&par=1`). Internal camera flash format is not used.
+- The app **never writes camera Wi-Fi credentials** (`cmd=3003` / `cmd=3004`).
+- The app **never sends commands to flight-controller ports** (`6660`, `6662`, `6666`, UDP `6800`). A TCP handshake may occur; no flight or telemetry payload is written.
+- No analytics, no accounts, and no cloud calls.
 
-- 192.168.1.254:80 (HTTP / Novatek XML): Camera settings, photo/video, SD file list & downloads
-- 192.168.1.254:554 (RTSP / LIVE555): Live H.264 FPV video stream (UDP-first / UDP / TCP)
-- 0.0.0.0:6800 (UDP Passive RX): 98-byte telemetry frames (sum(b[0..96]) & 0xFF == b[97])
-- 192.168.2.254:6660 / 6662 / 6666 (TCP Passive only): Diagnostic listener only — 0 bytes ever transmitted
+## Build from source
 
-## Hard Safety Invariants
+Requirements: **JDK 17**, Android SDK with API 35, and (for the virtual drone) Python 3. Create a machine-local `local.properties` with your SDK path; that file is not committed.
 
-1. 0 bytes to the Flight Controller: The app never sends commands to FC/gimbal ports (6660, 6662, 6666, 6800). Your physical RC controller always stays in full control of flight and gimbal.
-2. Safe SD Format Only: Formatting is hardcoded to cmd=3010&par=1 (microSD). par=0 (internal camera flash) is strictly forbidden and verified absent from the compiled DEX.
-3. No Wi-Fi Pairing Breakage: cmd=3003 / cmd=3004 (camera SSID/password writes) are never called, protecting the camera-to-extender bridge.
-4. No Automatic cmd=3001 Camera Crashes: Experimental mode switching (cmd=3001) is OFF by default so pressing Photo never drops the camera HTTP/RTSP link.
-5. Privacy First: GPS masking and export redaction default to ON; no analytics, no accounts, no cloud calls.
+```bash
+./gradlew assembleDebug
+```
 
-## Build & Test
+Release signing uses the debug certificate unless you set all of these environment variables before `./gradlew assembleRelease`:
 
-Requirements: JDK 17+, Android SDK (compileSdk 35, arm64-v8a), Python 3 (for the virtual drone harness).
+- `XIRO_RELEASE_STORE_FILE`
+- `XIRO_RELEASE_STORE_PASSWORD`
+- `XIRO_RELEASE_KEY_ALIAS`
+- `XIRO_RELEASE_KEY_PASSWORD`
 
-  # Run all 990 unit & Robolectric tests
-  ./gradlew testDebugUnitTest
+## Tests
 
-  # Run all 206 virtual-drone integration checks (Novatek HTTP, RTSP, UDP :6800, passive TCP)
-  ./tools/virtual-drone/run_integration.sh
+```bash
+./gradlew testDebugUnitTest
+tools/virtual-drone/run_integration.sh
+```
 
-  # Build release APK (R8 + resource shrinking, 16 KB aligned .so, <25 MB)
-  ./gradlew assembleRelease
+`tools/virtual-drone/` is loopback test tooling only. It is not packaged in the APK. The mock emits synthetic Dam Square telemetry.
 
-## Known Hardware Limitations
+## Changelog and license
 
-- Gimbal & FC settings: The proprietary XIRO Xplorer V binary FC protocol (6660/6662/6666) is not publicly documented; until clean packet captures from an original 32-bit device exist, the app remains strictly read-only toward the FC.
-- Photo (cmd=1001) on UG3300_C_FW_4.9.1_150827_H: Some firmware states return Status=-5 (WIFIAPP_RET_FILE_ERROR) in movie mode; recording snapshots use cmd=2017.
-- Stream 2010=2 & RTSP UDP: Verified in the virtual harness; exact behavior depends on your camera firmware and extender link.
+- [CHANGELOG.md](CHANGELOG.md)
+- [LICENSE](LICENSE) (MIT)
 
-## License
-
-MIT License — see LICENSE.
-# XIRO V Companion v1.5.24 stability source
-
-This branch/repository version includes the improved v1.5.24 source archive and release notes. The stability update hardens SD-list parsing, HTTP response limits, and persisted network-address validation. The previously published v1.5.23 APK remains the last built artifact and is not represented as a v1.5.24 APK.
-
+This project is a beta. **Test on a real drone at your own risk.**

@@ -1,5 +1,7 @@
 # XIRO V Companion
 
+[![CI](https://github.com/DutchDrone/Xiro-V-FPV-64-Bit-Updated-2026-Beta/actions/workflows/ci.yml/badge.svg)](https://github.com/DutchDrone/Xiro-V-FPV-64-Bit-Updated-2026-Beta/actions/workflows/ci.yml)
+
 XIRO V Companion is an open-source 64-bit (arm64-v8a) Android FPV and camera companion for the **XIRO Xplorer V**. It is unofficial and not affiliated with XIRO.
 
 The original XIRO Xplore app is 32-bit and does not install on modern Android phones. This companion talks to the drone’s Novatek NT96655 camera over the XIRO Wi-Fi / Range Extender network and shows live RTSP video, camera and SD controls, and passive flight telemetry. Flight and gimbal stay with the physical RC controller.
@@ -61,6 +63,8 @@ Release signing uses the debug certificate unless you set all of these environme
 ./gradlew testDebugUnitTest
 tools/virtual-drone/run_integration.sh
 ```
+
+GitHub Actions CI runs the unit tests, assembles a debug APK, and runs the virtual-drone integration suite. That suite is headless: it uses Python 3, ffmpeg, and a loopback mock on the runner. It does not start an Android emulator and does not talk to drone hardware.
 
 `tools/virtual-drone/` is loopback test tooling only. It is not packaged in the APK. The mock emits synthetic Dam Square telemetry.
 

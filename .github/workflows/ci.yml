@@ -79,6 +79,21 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Warm Gradle caches for the offline JVM check
+        run: ./gradlew :app:compileDebugUnitTestKotlin --no-daemon
+
       - name: Run headless virtual-drone integration
         run: |
           python3 --version

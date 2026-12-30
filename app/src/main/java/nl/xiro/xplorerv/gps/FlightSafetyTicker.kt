@@ -14,9 +14,15 @@ class FlightSafetyTicker(private val app: XiroApp) {
     private val speed = nl.xiro.xplorerv.telemetry.GpsSpeedCalculator()
     private var wasRecording = false
     private var userStopRequested = false
-    private val gpsSaveExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "xiro-gps-save").apply { isDaemon = true }
-    }
+    private val gpsSaveExecutor = java.util.concurrent.ThreadPoolExecutor(
+        1,
+        1,
+        0L,
+        java.util.concurrent.TimeUnit.MILLISECONDS,
+        java.util.concurrent.ArrayBlockingQueue(8),
+        { runnable -> Thread(runnable, "xiro-gps-save").apply { isDaemon = true } },
+        java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy(),
+    )
 
     fun markUserRecordStop() {
         userStopRequested = true
@@ -94,7 +100,8 @@ class FlightSafetyTicker(private val app: XiroApp) {
                     homeLongitude = frame.homeLongitude?.toDouble()?.takeIf { home -> home.isFinite() },
                     savedAtMs = nowMs,
                 )
-                gpsSaveExecutor.execute { app.gpsStore.save(fix) }
+                val generation = app.gpsStore.currentGeneration()
+                gpsSaveExecutor.execute { app.gpsStore.save(fix, generation) }
             }
 
             val udpLive = live.listening && !live.stale && frame != null
@@ -118,10 +125,15 @@ class FlightSafetyTicker(private val app: XiroApp) {
         }
     }
 
+    fun speedLabel(gpsSafe: Boolean): String {
+        if (!gpsSafe) return nl.xiro.xplorerv.telemetry.GpsSpeedCalculator.UNKNOWN
+        val kmh = speed.lastSpeedKmh() ?: return nl.xiro.xplorerv.telemetry.GpsSpeedCalculator.UNKNOWN
+        return nl.xiro.xplorerv.telemetry.GpsSpeedCalculator.formatKmh(kmh)
+    }
+
     fun finishSession(nowMs: Long = nl.xiro.xplorerv.time.Clocks.elapsedRealtime()) {
         runCatching {
             session.finishIfNeeded(nowMs)?.let { app.flightLog.append(it) }
-            app.gpsFixSafety.reset()
         }
     }
 }

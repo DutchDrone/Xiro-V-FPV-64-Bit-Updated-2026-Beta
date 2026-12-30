@@ -60,6 +60,7 @@ data class FpvUiState(
     val captureBytesSent: Int = 0,
     val udp6800: Udp6800LiveSnapshot = Udp6800LiveSnapshot(),
     val gpsFixSafe: Boolean = false,
+    val gpsSpeedLabel: String = nl.xiro.xplorerv.telemetry.GpsSpeedCalculator.UNKNOWN,
     val supportedCommands: Set<Int>? = null,
     val lastXmlError: String? = null,
     val streamRefreshTick: Int = 0,
@@ -659,6 +660,9 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
             reconnectAttempt = reconnectAttempt,
             rssiDbm = rssiDbm,
             adaptiveSteppedDown = adaptiveSteppedDown,
+        )
+        _state.value = _state.value.copy(
+            gpsSpeedLabel = app.flightSafety.speedLabel(_state.value.gpsFixSafe),
         )
     }
 

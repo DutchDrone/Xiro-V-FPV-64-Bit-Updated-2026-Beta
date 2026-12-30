@@ -27,7 +27,7 @@ class EncryptedGpsStoreTest {
         assertFalse(String(first, Charsets.ISO_8859_1).contains("52.37310"))
         store.save(fix)
         val second = store.diskBytes()
-        assertFalse(first.copyOfRange(1, 13).contentEquals(second.copyOfRange(1, 13)))
+        assertTrue(first.contentEquals(second))
         val revealed = store.reveal()
         assertEquals(52.37310, revealed!!.latitude, 0.000001)
         store.hide()

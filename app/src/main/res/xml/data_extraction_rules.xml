@@ -2,10 +2,12 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="encrypted_gps.bin" />
+        <exclude domain="file" path="encrypted_gps.bin.tmp" />
         <exclude domain="file" path="flight_log.json" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="encrypted_gps.bin" />
+        <exclude domain="file" path="encrypted_gps.bin.tmp" />
         <exclude domain="file" path="flight_log.json" />
     </device-transfer>
 </data-extraction-rules>

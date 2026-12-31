@@ -38,6 +38,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -80,6 +83,7 @@ class MainActivity : ComponentActivity() {
             val fpvState by fpvViewModel.state.collectAsStateWithLifecycle()
             ProvideAppLocale(settings.language) {
                 XiroTheme {
+                    PreviousExitDialog()
                     when {
                         !settingsReady -> Box(Modifier.fillMaxSize())
                         !settings.hasChosenAppMode -> {
@@ -124,6 +128,47 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun PreviousExitDialog() {
+        val context = LocalContext.current
+        val clipboard = LocalClipboardManager.current
+        var report by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) {
+            report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                nl.xiro.xplorerv.diag.CrashLogStore.pendingDialogText(context)
+            }
+        }
+        val text = report ?: return
+        AlertDialog(
+            onDismissRequest = {
+                nl.xiro.xplorerv.diag.CrashLogStore.markDialogSeen(context)
+                report = null
+            },
+            title = { Text(stringResource(R.string.crash_dialog_title)) },
+            text = { Text(text.take(4000)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    clipboard.setText(AnnotatedString(text))
+                }) { Text(stringResource(R.string.crash_dialog_copy)) }
+            },
+            dismissButton = {
+                androidx.compose.foundation.layout.Row {
+                    TextButton(onClick = {
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(android.content.Intent.EXTRA_TEXT, text)
+                        }
+                        startActivity(android.content.Intent.createChooser(send, null))
+                    }) { Text(stringResource(R.string.crash_dialog_share)) }
+                    TextButton(onClick = {
+                        nl.xiro.xplorerv.diag.CrashLogStore.markDialogSeen(context)
+                        report = null
+                    }) { Text(stringResource(R.string.crash_dialog_close)) }
+                }
+            },
+        )
     }
 
     @Composable

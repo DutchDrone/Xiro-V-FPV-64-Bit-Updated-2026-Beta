@@ -883,7 +883,7 @@ finally:
 try:
     repo = os.path.abspath(os.path.join(root, "..", ".."))
     proc = subprocess.run(
-        ["./gradlew", ":app:testDebugUnitTest", "--offline", "--tests", "nl.xiro.xplorerv.v1532.V1532StreamAlertSequenceTest"],
+        ["./gradlew", ":app:testDebugUnitTest", "--offline", "--tests", "nl.xiro.xplorerv.v1532.V1532StreamAlertSequenceTest", "--tests", "nl.xiro.xplorerv.net.RtspFrameEmissionRegressionTest"],
         cwd=repo,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

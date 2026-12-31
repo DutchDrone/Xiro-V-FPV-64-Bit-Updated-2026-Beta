@@ -1,6 +1,8 @@
 package nl.xiro.xplorerv.net
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import nl.xiro.xplorerv.telemetry.LinkHealth
 import nl.xiro.xplorerv.time.Clocks
 
@@ -14,7 +16,7 @@ object DroneConfirmWait {
     ): Boolean {
         val deadline = Clocks.elapsedRealtime() + timeoutMs
         while (true) {
-            manager.refresh()
+            withContext(Dispatchers.IO) { manager.refresh() }
             if (manager.droneTrafficAllowed()) return true
             if (Clocks.elapsedRealtime() >= deadline) return manager.droneTrafficAllowed()
             delay(POLL_MS)

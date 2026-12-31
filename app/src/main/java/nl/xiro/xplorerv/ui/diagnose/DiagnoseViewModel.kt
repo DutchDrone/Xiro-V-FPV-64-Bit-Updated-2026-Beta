@@ -40,9 +40,9 @@ class DiagnoseViewModel(application: Application) : AndroidViewModel(application
         if (_state.value.running) return
         viewModelScope.launch {
             _state.value = DiagnoseUiState(running = true)
-            app.networkManager.refresh()
             try {
                 val responded = withContext(Dispatchers.IO) {
+                    app.networkManager.refresh()
                     tester.run(
                         settings,
                         app.networkManager.snapshot.value,

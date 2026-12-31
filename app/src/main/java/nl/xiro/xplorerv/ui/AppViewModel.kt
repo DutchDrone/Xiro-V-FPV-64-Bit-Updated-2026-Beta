@@ -98,11 +98,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             app.settingsRepository.settings.collect { current ->
                 app.localeController.update(current.language)
-                app.networkManager.start(current.autoBindDroneWifi)
-                app.networkManager.updateAutoBind(current.autoBindDroneWifi)
-                app.networkManager.updateTargets(current.cameraIp, current.flightControllerIp, current.repeaterIp)
-                app.udp6800Listener.updateAllowedSenders(current.cameraIp, current.flightControllerIp, current.repeaterIp)
-                app.networkManager.updateWifiLock(app.flightWifiLock.snapshot())
+                withContext(Dispatchers.IO) {
+                    app.networkManager.start(current.autoBindDroneWifi)
+                    app.networkManager.updateAutoBind(current.autoBindDroneWifi)
+                    app.networkManager.updateTargets(current.cameraIp, current.flightControllerIp, current.repeaterIp)
+                    app.udp6800Listener.updateAllowedSenders(current.cameraIp, current.flightControllerIp, current.repeaterIp)
+                    app.networkManager.updateWifiLock(app.flightWifiLock.snapshot())
+                }
                 _settingsReady.value = true
             }
         }
@@ -120,7 +122,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshWifi() {
-        app.networkManager.refresh()
+        viewModelScope.launch(Dispatchers.IO) {
+            app.networkManager.refresh()
+        }
     }
 
     fun resetImageDefaults() {

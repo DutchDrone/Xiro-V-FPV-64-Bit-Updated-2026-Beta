@@ -9,9 +9,15 @@ import android.os.Vibrator
 import android.os.VibratorManager
 
 class StreamAlertPlayer(private val context: Context) {
+    private var tone: ToneGenerator? = null
+    private var toneVolume = -1
+
     fun play(beep: Boolean, vibrate: Boolean, volumePct: Int) {
-        if (vibrate) vibrateShort()
-        if (beep) playTone(volumePct)
+        try {
+            if (vibrate) vibrateShort()
+            if (beep) playTone(volumePct)
+        } catch (_: Throwable) {
+        }
     }
 
     private fun vibrateShort() {
@@ -23,13 +29,22 @@ class StreamAlertPlayer(private val context: Context) {
     }
 
     private fun playTone(volumePct: Int) {
-        try {
-            val volume = volumePct.coerceIn(0, 100)
-            if (volume <= 0) return
-            val tone = ToneGenerator(AudioManager.STREAM_NOTIFICATION, volume)
-            tone.startTone(ToneGenerator.TONE_PROP_BEEP, 180)
-            android.os.Handler(context.mainLooper).postDelayed({ tone.release() }, 250)
-        } catch (_: Exception) {
+        val volume = volumePct.coerceIn(0, 100)
+        if (volume <= 0) return
+        val generator = toneGenerator(volume) ?: return
+        generator.startTone(ToneGenerator.TONE_PROP_BEEP, 180)
+    }
+
+    private fun toneGenerator(volume: Int): ToneGenerator? {
+        val existing = tone
+        if (existing != null && toneVolume == volume) return existing
+        runCatching { existing?.release() }
+        tone = null
+        toneVolume = volume
+        return try {
+            ToneGenerator(AudioManager.STREAM_NOTIFICATION, volume).also { tone = it }
+        } catch (_: Throwable) {
+            null
         }
     }
 

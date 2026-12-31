@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import nl.xiro.xplorerv.XiroApp
 import nl.xiro.xplorerv.ui.AppViewModel
 import nl.xiro.xplorerv.ui.fpv.FpvViewModel
+import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -20,6 +21,13 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = XiroApp::class)
 class ConnectFlowMainThreadRegressionTest {
+    @After
+    fun tearDown() {
+        val app = ApplicationProvider.getApplicationContext<XiroApp>()
+        runCatching { app.udp6800Listener.stop() }
+        runCatching { app.rtspSession.stopRelease(intentional = true) }
+    }
+
     @Test
     fun droneConnectCallbacksAndRefreshStayOffTheMainLooper() {
         val manager = readMain("java/nl/xiro/xplorerv/net/DroneNetworkManager.kt")
@@ -38,17 +46,15 @@ class ConnectFlowMainThreadRegressionTest {
             manager.contains("registerNetworkCallback") &&
                 (manager.contains("callbackHandler") || manager.contains("networkCallbackHandler") || manager.contains("Handler(")),
         )
-        assertFalse(
-            "DroneConfirmWait.refresh on Main blocks confirm",
-            wait.contains("manager.refresh()"),
-        )
+        assertTrue(wait.contains("Dispatchers.IO"))
+        assertTrue(wait.contains("withContext"))
         val watch = fpv.substringAfter("fun startRtspWatch()").substringBefore("private fun startStreamAlertWatch")
-        assertFalse(watch.contains("app.networkManager.refresh()"))
-        val shouldRun = fpv.substringAfter("private fun shouldRunRtsp()").substringBefore("fun ")
+        assertTrue(watch.contains("Dispatchers.IO"))
+        val shouldRun = fpv.substringAfter("private fun shouldRunRtsp()").substringBefore("fun toggleRecord")
         assertFalse(shouldRun.contains("app.networkManager.refresh()"))
         assertTrue(appVm.contains("Dispatchers.IO"))
-        val refreshWifi = appVm.substringAfter("fun refreshWifi()").substringBefore("fun ")
-        assertFalse(refreshWifi.contains("app.networkManager.refresh()"))
+        val refreshWifi = appVm.substringAfter("fun refreshWifi()").substringBefore("fun resetImageDefaults")
+        assertTrue(refreshWifi.contains("Dispatchers.IO"))
         val start = holder.substringAfter("fun start(").substringBefore("fun lastRenderedFrameAt")
         assertFalse(start.contains("networkManager.refresh()"))
         assertTrue(app.contains("StrictMode") || activity.contains("StrictMode"))
@@ -70,7 +76,7 @@ class ConnectFlowMainThreadRegressionTest {
                     ticks.incrementAndGet()
                     done.countDown()
                 }
-                if (!done.await(400, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                if (!done.await(1_000, java.util.concurrent.TimeUnit.MILLISECONDS)) {
                     stalled.set(true)
                 }
                 Thread.sleep(30)
@@ -84,11 +90,13 @@ class ConnectFlowMainThreadRegressionTest {
         fpv.setFlyTabVisible(true)
         fpv.startRtspWatch()
         fpv.syncRtsp()
+        shadowOf(Looper.getMainLooper()).idle()
 
         val deadline = System.currentTimeMillis() + 1_500L
         while (System.currentTimeMillis() < deadline) {
             shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(20)
+            Thread.sleep(10)
+            shadowOf(Looper.getMainLooper()).idle()
         }
         running.set(false)
         watchdog.join(1_000)

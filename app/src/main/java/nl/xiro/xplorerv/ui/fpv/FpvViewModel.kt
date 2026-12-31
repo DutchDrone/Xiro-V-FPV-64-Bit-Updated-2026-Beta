@@ -575,7 +575,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
             publishCapture(listening = false)
             return
         }
-        app.networkManager.refresh()
+        viewModelScope.launch(Dispatchers.IO) { app.networkManager.refresh() }
         if (!app.udp6800Listener.isRunning()) {
             app.udp6800Listener.start()
         }
@@ -625,7 +625,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startUdp6800() {
-        app.networkManager.refresh()
+        viewModelScope.launch(Dispatchers.IO) { app.networkManager.refresh() }
         app.udp6800Listener.start()
         publishCapture(app.telemetryListener.isRunning())
     }
@@ -949,7 +949,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
                     val ui = app.rtspSession.ui.value
                     if (!ui.running) continue
                     val now = Clocks.elapsedRealtime()
-                    app.networkManager.refresh()
+                    withContext(Dispatchers.IO) { app.networkManager.refresh() }
                     val epoch = app.networkManager.networkEpoch
                     if (lastNetworkEpoch >= 0L && epoch != lastNetworkEpoch && shouldRunRtsp()) {
                         sdpProbed = false
@@ -1100,7 +1100,6 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun shouldRunRtsp(): Boolean {
-        app.networkManager.refresh()
         return nl.xiro.xplorerv.net.RtspRetainPolicy.shouldRunRtsp(
             activityStarted = _state.value.activityStarted,
             downloadActive = rtspHeldForDownload || app.sdDownloadActive.get(),

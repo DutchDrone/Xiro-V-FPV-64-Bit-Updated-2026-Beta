@@ -35,6 +35,7 @@ class RtspFrameEmissionRegressionTest {
     @After
     fun tearDown() {
         runCatching { app.rtspSession.stopRelease(intentional = true) }
+        runCatching { app.udp6800Listener.stop() }
         Clocks.resetForTests()
     }
 

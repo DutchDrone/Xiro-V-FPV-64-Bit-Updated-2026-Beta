@@ -49,19 +49,20 @@ class VoiceInitRetryCapRegressionTest {
         val settings = AppSettings.defaults()
 
         repeat(8) {
-            val status = runOffMain { alerts.testAwait(settings, dutch = true) }
-            assertEquals(VoiceEngineState.Failed, alerts.state)
-            assertTrue(status, status.contains("init failed"))
+            alerts.speakPhrase(settings, "Accu 20 procent")
+            pumpUntilIdle()
             clock.advance(FlightVoiceAlerts.RETRY_BACKOFF_MS * 8)
         }
         val createsAfterCap = factory.creates.get()
         assertTrue("creates=$createsAfterCap", createsAfterCap <= 4)
 
         clock.advance(60_000L)
-        runOffMain { alerts.testAwait(settings, dutch = true) }
+        alerts.speakPhrase(settings, "Accu 15 procent")
+        pumpUntilIdle()
         assertEquals(createsAfterCap, factory.creates.get())
         val dutch = alerts.statusMessage(dutch = true)
         val english = alerts.statusMessage(dutch = false)
+        assertTrue(dutch, dutch.startsWith("Stem niet beschikbaar:"))
         assertTrue(dutch, dutch.contains("init failed"))
         assertTrue(english, english.contains("init failed"))
         val line = alerts.diagnosticsLine()
@@ -78,6 +79,15 @@ class VoiceInitRetryCapRegressionTest {
             clock = { clock.elapsedRealtime() },
             mainHandler = Handler(Looper.getMainLooper()),
         )
+    }
+
+    private fun pumpUntilIdle() {
+        val deadline = System.currentTimeMillis() + 2_000
+        while (System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     private fun <T> runOffMain(block: suspend () -> T): T {

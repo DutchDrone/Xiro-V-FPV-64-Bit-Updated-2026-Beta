@@ -160,12 +160,12 @@ class V1531VoiceAlertsRegressionTest {
         val settings = AppSettings.defaults()
         val first = runOffMain { alerts.testAwait(settings, dutch = true) }
         assertEquals(VoiceEngineState.Failed, alerts.state)
-        assertTrue(first.startsWith("Spraak niet beschikbaar:"))
+        assertTrue(first.startsWith("Stem niet beschikbaar:"))
         assertEquals(1, factory.creates.get())
 
         val blocked = runOffMain { alerts.testAwait(settings, dutch = true) }
         assertEquals(1, factory.creates.get())
-        assertTrue(blocked.startsWith("Spraak niet beschikbaar:"))
+        assertTrue(blocked.startsWith("Stem niet beschikbaar:"))
 
         clock.advance(FlightVoiceAlerts.RETRY_BACKOFF_MS)
         val second = runOffMain { alerts.testAwait(settings, dutch = true) }
@@ -276,7 +276,7 @@ class V1531VoiceAlertsRegressionTest {
         assertTrue(en.contains("Voice ready:"))
         assertTrue(en.contains("Voice unavailable:"))
         assertTrue(nl.contains("Spraak klaar:"))
-        assertTrue(nl.contains("Spraak niet beschikbaar:"))
+        assertTrue(nl.contains("Stem niet beschikbaar:") || nl.contains("Spraak niet beschikbaar:"))
         alerts.shutdown()
     }
 

@@ -24,6 +24,8 @@ class DutchUiTestRule : ExternalResource() {
             app.recordingActive.set(false)
             app.rtspSession.stopRelease()
             app.flightWifiLock.releaseAll()
+            nl.xiro.xplorerv.diag.CrashLogStore.clear(app)
+            nl.xiro.xplorerv.diag.CrashLogStore.markDialogSeen(app)
         }
     }
 }

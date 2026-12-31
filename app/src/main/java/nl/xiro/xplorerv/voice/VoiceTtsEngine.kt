@@ -21,6 +21,8 @@ interface VoiceUtteranceListener {
 
 interface VoiceTtsEngine {
     val enginePackage: String?
+    val lastInitStatus: Int?
+        get() = null
     fun initialize(onReady: (success: Boolean) -> Unit)
     fun voices(): List<VoiceCandidate>
     fun setLanguage(locale: Locale): Int
@@ -51,12 +53,16 @@ class AndroidVoiceTtsEngine(
     private val appContext = context.applicationContext
     private var tts: TextToSpeech? = null
     private var ready = false
+    @Volatile
+    override var lastInitStatus: Int? = null
+        private set
 
     override val enginePackage: String?
         get() = runCatching { tts?.defaultEngine }.getOrNull()
 
     override fun initialize(onReady: (success: Boolean) -> Unit) {
         tts = TextToSpeech(appContext) { status ->
+            lastInitStatus = status
             ready = status == TextToSpeech.SUCCESS
             onReady(ready)
         }

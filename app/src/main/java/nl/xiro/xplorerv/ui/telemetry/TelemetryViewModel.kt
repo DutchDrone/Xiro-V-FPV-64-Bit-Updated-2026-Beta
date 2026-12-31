@@ -144,7 +144,7 @@ class TelemetryViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun startUdp6800() {
-        app.networkManager.refresh()
+        viewModelScope.launch(Dispatchers.IO) { app.networkManager.refresh() }
         app.udp6800Listener.start()
         publish(listener.isRunning())
     }
@@ -181,7 +181,7 @@ class TelemetryViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun startInternal(settings: AppSettings, includeUdp: Boolean) {
-        app.networkManager.refresh()
+        viewModelScope.launch(Dispatchers.IO) { app.networkManager.refresh() }
         if (listener.isRunning()) {
             listener.stop()
         }

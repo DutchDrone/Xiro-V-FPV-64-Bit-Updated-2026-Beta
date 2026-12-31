@@ -592,6 +592,10 @@
     <string name="crash_clear">Clear crash log</string>
     <string name="crash_older_version">Crash from an older version</string>
     <string name="crash_cleared_upgrade">Cleared a crash from an older app version.</string>
+    <string name="crash_dialog_title">Previous session ended unexpectedly</string>
+    <string name="crash_dialog_copy">Copy</string>
+    <string name="crash_dialog_share">Share</string>
+    <string name="crash_dialog_close">Close</string>
     <string name="opt_voice_alerts">Voice alerts</string>
     <string name="opt_erase_gps">Erase GPS data</string>
     <string name="erase_gps_confirm_title">Erase stored GPS?</string>

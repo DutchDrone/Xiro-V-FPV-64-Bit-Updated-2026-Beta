@@ -60,6 +60,7 @@ import nl.xiro.xplorerv.net.StreamQuickPresets
 import nl.xiro.xplorerv.net.StreamStatsSnapshot
 import nl.xiro.xplorerv.net.StreamStatsStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -150,6 +151,8 @@ fun FpvScreen(
     val videoHeightLatest = androidx.compose.runtime.rememberUpdatedState(videoHeight)
     val hitBoxCapture = remember { nl.xiro.xplorerv.vision.HitBoxFrameCapture() }
     val hitBoxTracker = remember { nl.xiro.xplorerv.vision.HitBoxTracker() }
+    val hitBoxInferenceBusy = remember { AtomicBoolean(false) }
+    val hitBoxReleasePending = remember { AtomicBoolean(false) }
 
     var streamSheetOpen by remember { mutableStateOf(false) }
     var streamPresetApplied by remember { mutableStateOf<String?>(null) }
@@ -159,7 +162,11 @@ fun FpvScreen(
         onDispose {
             viewModel.detachSurface()
             viewModel.setFlyTabVisible(false)
-            hitBoxCapture.release()
+            if (!hitBoxInferenceBusy.get()) {
+                hitBoxCapture.release()
+            } else {
+                hitBoxReleasePending.set(true)
+            }
             hitBoxTracker.reset()
             onFullscreenChange(false)
         }
@@ -470,12 +477,27 @@ fun FpvScreen(
                             )
                         }
                         is nl.xiro.xplorerv.vision.HitBoxCaptureResult.Ok -> {
-                            val found = nl.xiro.xplorerv.vision.DetectionRuntime.detect(
-                                context,
-                                activeEngine,
-                                captured.frame.bitmap,
-                            )
-                            hitBoxCapture.releaseOwned(captured.frame)
+                            hitBoxInferenceBusy.set(true)
+                            val inferenceBitmap = captured.frame.bitmap.copy(
+                                captured.frame.bitmap.config ?: android.graphics.Bitmap.Config.ARGB_8888,
+                                false,
+                            ) ?: captured.frame.bitmap
+                            val found = try {
+                                nl.xiro.xplorerv.vision.DetectionRuntime.detect(
+                                    context,
+                                    activeEngine,
+                                    inferenceBitmap,
+                                )
+                            } finally {
+                                if (inferenceBitmap !== captured.frame.bitmap && !inferenceBitmap.isRecycled) {
+                                    inferenceBitmap.recycle()
+                                }
+                                hitBoxCapture.releaseOwned(captured.frame)
+                                hitBoxInferenceBusy.set(false)
+                                if (hitBoxReleasePending.compareAndSet(true, false)) {
+                                    hitBoxCapture.release()
+                                }
+                            }
                             inferenceMs = android.os.SystemClock.elapsedRealtime() - startedAt
                             if (found.isFailure) {
                                 val error = found.exceptionOrNull() ?: IllegalStateException("detect failed")
@@ -569,7 +591,11 @@ fun FpvScreen(
                 delay(nl.xiro.xplorerv.vision.HitBoxPacing.nextDelayMs(interval, inferenceMs))
             }
         } finally {
-            engine?.let { nl.xiro.xplorerv.vision.DetectionRuntime.close(it) }
+            engine?.let {
+                withContext(NonCancellable) {
+                    nl.xiro.xplorerv.vision.DetectionRuntime.close(it)
+                }
+            }
             detections = emptyList()
             hitBoxTracker.reset()
         }

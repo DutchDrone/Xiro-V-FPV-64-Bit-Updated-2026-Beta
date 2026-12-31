@@ -1,6 +1,9 @@
 package nl.xiro.xplorerv.diag
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
+import android.os.Build
 import nl.xiro.xplorerv.telemetry.GpsRedactor
 import nl.xiro.xplorerv.telemetry.LinkEventLog
 import java.io.File
@@ -18,6 +21,9 @@ import java.util.concurrent.TimeUnit
 object CrashLogStore {
     private const val FILE_NAME = "last_crash.txt"
     private const val NOTE_FILE = "last_crash_cleared.txt"
+    private const val EXIT_FILE = "last_exit.txt"
+    private const val EXIT_SEEN_FILE = "last_exit_seen.txt"
+    private const val EXIT_TIMESTAMPS_FILE = "last_exit_timestamps.txt"
     const val TIMESTAMP_PATTERN = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX"
 
     fun formatTimestamp(date: Date = Date()): String {
@@ -92,6 +98,58 @@ object CrashLogStore {
         }.trim()
     }
 
+    fun captureHistoricalExits(context: Context) {
+        if (Build.VERSION.SDK_INT < 30) return
+        val app = context.applicationContext
+        val manager = app.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return
+        val reasons = runCatching {
+            manager.getHistoricalProcessExitReasons(app.packageName, 0, 5)
+        }.getOrDefault(emptyList())
+        val interesting = setOf(
+            ApplicationExitInfo.REASON_CRASH,
+            ApplicationExitInfo.REASON_CRASH_NATIVE,
+            ApplicationExitInfo.REASON_ANR,
+            ApplicationExitInfo.REASON_LOW_MEMORY,
+        )
+        val seen = readSeenTimestamps(app).toMutableSet()
+        val fresh = reasons.filter { info ->
+            info.reason in interesting && seen.add(info.timestamp.toString())
+        }
+        if (fresh.isEmpty()) return
+        val body = buildString {
+            appendLine("XIRO V Companion process exit")
+            appendLine("time=${formatTimestamp()}")
+            appendLine("versionName=${currentVersionName()}")
+            appendLine("versionCode=${currentVersionCode()}")
+            fresh.forEach { info ->
+                appendLine("reason=${reasonName(info.reason)}")
+                appendLine("timestamp=${info.timestamp}")
+                appendLine("description=${info.description ?: "—"}")
+                appendLine("trace:")
+                appendLine(readTrace(info))
+            }
+            appendLine("linkEvents:")
+            LinkEventLog.snapshot().takeLast(30).forEach { event ->
+                appendLine("${event.channel} ${event.kind} ${event.reason}")
+            }
+        }
+        writeAtomically(exitFile(app), GpsRedactor.sanitizeText(body))
+        writeAtomically(timestampsFile(app), seen.joinToString("\n"))
+        runCatching { seenFile(app).delete() }
+    }
+
+    fun pendingDialogText(context: Context): String? {
+        if (seenFile(context).exists()) return null
+        val exit = runCatching { exitFile(context).takeIf { it.exists() }?.readText() }.getOrNull()
+        val crash = readSanitized(context)
+        val combined = listOfNotNull(exit?.takeIf { it.isNotBlank() }, crash).joinToString("\n\n")
+        return combined.takeIf { it.isNotBlank() }?.let { GpsRedactor.sanitizeText(it) }
+    }
+
+    fun markDialogSeen(context: Context) {
+        writeAtomically(seenFile(context), formatTimestamp())
+    }
+
     fun migrateOnLaunch(context: Context) {
         val raw = read(context) ?: return
         val stored = field(raw, "versionCode")?.toIntOrNull()
@@ -106,6 +164,8 @@ object CrashLogStore {
 
     fun clear(context: Context, keepNote: Boolean = false) {
         runCatching { file(context).delete() }
+        runCatching { exitFile(context).delete() }
+        runCatching { seenFile(context).delete() }
         if (!keepNote) {
             runCatching { noteFile(context).delete() }
         }
@@ -156,4 +216,34 @@ object CrashLogStore {
     private fun file(context: Context): File = File(context.filesDir, FILE_NAME)
 
     private fun noteFile(context: Context): File = File(context.filesDir, NOTE_FILE)
+
+    private fun exitFile(context: Context): File = File(context.filesDir, EXIT_FILE)
+
+    private fun seenFile(context: Context): File = File(context.filesDir, EXIT_SEEN_FILE)
+
+    private fun timestampsFile(context: Context): File = File(context.filesDir, EXIT_TIMESTAMPS_FILE)
+
+    private fun readSeenTimestamps(context: Context): Set<String> {
+        val target = timestampsFile(context)
+        if (!target.exists()) return emptySet()
+        return runCatching { target.readLines().map { it.trim() }.filter { it.isNotEmpty() }.toSet() }
+            .getOrDefault(emptySet())
+    }
+
+    private fun reasonName(reason: Int): String {
+        return when (reason) {
+            ApplicationExitInfo.REASON_CRASH -> "REASON_CRASH"
+            ApplicationExitInfo.REASON_CRASH_NATIVE -> "REASON_CRASH_NATIVE"
+            ApplicationExitInfo.REASON_ANR -> "REASON_ANR"
+            ApplicationExitInfo.REASON_LOW_MEMORY -> "REASON_LOW_MEMORY"
+            else -> "REASON_$reason"
+        }
+    }
+
+    private fun readTrace(info: ApplicationExitInfo): String {
+        val stream = runCatching { info.traceInputStream }.getOrNull() ?: return "—"
+        return stream.bufferedReader().useLines { lines ->
+            lines.take(200).joinToString("\n")
+        }.ifBlank { "—" }
+    }
 }

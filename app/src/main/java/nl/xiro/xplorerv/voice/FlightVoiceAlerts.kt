@@ -66,6 +66,12 @@ class FlightVoiceAlerts internal constructor(
     @Volatile
     private var lastError: String? = null
 
+    @Volatile
+    private var lastOnInitStatus: Int? = null
+
+    private var initFailCount = 0
+    private var retriesExhausted = false
+
     fun onSample(settings: AppSettings, sample: VoiceAlertSample) {
         postToVoiceThread {
             lastSettings = settings
@@ -93,12 +99,16 @@ class FlightVoiceAlerts internal constructor(
     fun test(settings: AppSettings, dutch: Boolean) {
         postToVoiceThread {
             lastSettings = settings
+            if (retriesExhausted) resetRetryBudgetLocked()
             speakLocked(settings, testPhrase(dutch))
         }
     }
 
     suspend fun testAwait(settings: AppSettings, dutch: Boolean): String {
         lastSettings = settings
+        onVoiceThread {
+            if (retriesExhausted) resetRetryBudgetLocked()
+        }
         val ready = awaitReady()
         if (ready) {
             onVoiceThread {
@@ -123,7 +133,7 @@ class FlightVoiceAlerts internal constructor(
         } else {
             val reason = lastError ?: state.name
             if (dutch) {
-                "Spraak niet beschikbaar: $reason"
+                "Stem niet beschikbaar: $reason"
             } else {
                 "Voice unavailable: $reason"
             }
@@ -134,7 +144,8 @@ class FlightVoiceAlerts internal constructor(
         val language = lastLanguageResult?.toString() ?: "—"
         val fallback = if (languageFallbackUsed) " fallback=default" else ""
         val error = lastError ?: "—"
-        return "voice: engine=$cachedEnginePackage init=${state.name} language=$language$fallback voices=$cachedVoiceCount lastError=$error"
+        val onInit = lastOnInitStatus?.toString() ?: "—"
+        return "voice: engine=$cachedEnginePackage init=${state.name} onInit=$onInit language=$language$fallback voices=$cachedVoiceCount lastError=$error"
     }
 
     fun resetSession() {
@@ -226,6 +237,7 @@ class FlightVoiceAlerts internal constructor(
         cachedEnginePackage = created.enginePackage ?: "—"
         val started = runCatching {
             created.initialize { success ->
+                lastOnInitStatus = created.lastInitStatus ?: if (success) 0 else -1
                 postToVoiceThread { onEngineInitLocked(created, success) }
             }
             true
@@ -240,6 +252,7 @@ class FlightVoiceAlerts internal constructor(
     private fun onEngineInitLocked(created: VoiceTtsEngine, success: Boolean) {
         if (engine !== created) return
         if (!success) {
+            lastOnInitStatus = created.lastInitStatus ?: lastOnInitStatus ?: -1
             markFailedLocked("init failed")
             pendingPhrase = null
             pendingSettings = null
@@ -276,7 +289,12 @@ class FlightVoiceAlerts internal constructor(
 
     private fun maybeRetryLocked() {
         if (state != VoiceEngineState.Failed) return
-        if (clock() - lastFailedAtMs < RETRY_BACKOFF_MS) return
+        if (retriesExhausted || initFailCount >= MAX_INIT_ATTEMPTS) {
+            retriesExhausted = true
+            return
+        }
+        val backoff = RETRY_BACKOFF_MS * (1L shl (initFailCount - 1).coerceAtLeast(0))
+        if (clock() - lastFailedAtMs < backoff) return
         teardownEngineLocked()
         state = VoiceEngineState.Idle
         lastError = null
@@ -287,7 +305,17 @@ class FlightVoiceAlerts internal constructor(
         lastFailedAtMs = clock()
         lastError = reason
         cachedVoiceCount = 0
+        initFailCount += 1
+        if (initFailCount >= MAX_INIT_ATTEMPTS) retriesExhausted = true
         teardownEngineLocked()
+    }
+
+    private fun resetRetryBudgetLocked() {
+        retriesExhausted = false
+        initFailCount = 0
+        if (state == VoiceEngineState.Failed) {
+            lastFailedAtMs = 0L
+        }
     }
 
     private fun applyVoiceLocked(settings: AppSettings) {
@@ -395,6 +423,7 @@ class FlightVoiceAlerts internal constructor(
     companion object {
         const val INIT_TIMEOUT_MS = 5_000L
         const val RETRY_BACKOFF_MS = 10_000L
+        const val MAX_INIT_ATTEMPTS = 4
 
         fun isCriticalPhrase(phrase: String): Boolean {
             return phrase.contains("kritiek", ignoreCase = true) ||

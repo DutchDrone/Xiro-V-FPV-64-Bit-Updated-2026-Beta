@@ -54,8 +54,17 @@ class XiroApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (nl.xiro.xplorerv.BuildConfig.DEBUG) {
+            android.os.StrictMode.setThreadPolicy(
+                android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectNetwork()
+                    .penaltyLog()
+                    .build(),
+            )
+        }
         nl.xiro.xplorerv.diag.CrashLogStore.install(this)
         nl.xiro.xplorerv.diag.CrashLogStore.migrateOnLaunch(this)
+        nl.xiro.xplorerv.diag.CrashLogStore.captureHistoricalExits(this)
         settingsRepository = SettingsRepository(this)
         kotlinx.coroutines.runBlocking {
             settingsRepository.migrateStreamPresetV1519()

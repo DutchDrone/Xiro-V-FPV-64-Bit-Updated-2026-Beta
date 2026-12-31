@@ -11,6 +11,8 @@ import android.net.NetworkRequest
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -84,6 +86,8 @@ class DroneNetworkManager(
     private val lossDeduper = WifiLossDeduper()
     private var requestedCallback: ConnectivityManager.NetworkCallback? = null
     private var noInternetCallback: ConnectivityManager.NetworkCallback? = null
+    private val callbackThread = HandlerThread("xiro-network-callback").apply { start() }
+    private val callbackHandler = Handler(callbackThread.looper)
 
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<WifiSnapshot> = _snapshot.asStateFlow()
@@ -214,7 +218,7 @@ class DroneNetworkManager(
                 override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) = refresh()
             }
             try {
-                connectivity.registerNetworkCallback(wifiRequest, requestedCallback!!)
+                connectivity.registerNetworkCallback(wifiRequest, requestedCallback!!, callbackHandler)
             } catch (_: Exception) {
             }
         }
@@ -233,7 +237,7 @@ class DroneNetworkManager(
                 }
             }
             try {
-                connectivity.requestNetwork(noInternetWifi, noInternetCallback!!)
+                connectivity.requestNetwork(noInternetWifi, noInternetCallback!!, callbackHandler)
             } catch (_: Exception) {
                 // Sommige toestellen weigeren requestNetwork; we vallen terug op de actieve Wi-Fi.
             }

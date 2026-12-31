@@ -155,7 +155,6 @@ class RtspSessionHolder(
             fellBack = false
         }
         try {
-            networkManager.refresh()
             if (!networkManager.droneTrafficAllowed()) {
                 LinkEventLog.record("rtsp", "info", "RTSP start skipped: drone Wi-Fi not confirmed")
                 return
@@ -480,11 +479,6 @@ class RtspSessionHolder(
         val now = Clocks.elapsedRealtime()
         lastFrameAtMs = now
         lastRenderedFrameAtMs = now
-        _ui.value = _ui.value.copy(
-            lastFrameAt = now,
-            lastRenderedFrameAt = now,
-            intentionalStop = false,
-        )
         frameTimes[frameTimeIndex] = now
         frameTimeIndex = (frameTimeIndex + 1) % frameTimes.size
         if (frameTimeCount < frameTimes.size) frameTimeCount += 1

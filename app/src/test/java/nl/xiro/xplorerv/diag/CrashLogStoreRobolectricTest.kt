@@ -36,6 +36,8 @@ class CrashLogStoreRobolectricTest {
             assertTrue(timeLine.contains("+") || timeLine.contains("-"))
         } finally {
             TimeZone.setDefault(previous)
+            val app = ApplicationProvider.getApplicationContext<XiroApp>()
+            CrashLogStore.clear(app)
         }
     }
 }
